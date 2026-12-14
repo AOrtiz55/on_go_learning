@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FAANG DSA Mindset Trainer</title>
+<style>
+:root {
+  --bg: #0f1117;
+  --surface: #1a1d27;
+  --surface2: #222533;
+  --border: #2d3142;
+  --text: #e8eaed;
+  --muted: #9aa0b4;
+  --accent: #6c8cff;
+  --accent2: #a78bfa;
+  --easy: #3dd68c;
+  --medium: #f5a623;
+  --hard: #ff6b6b;
+  --radius: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+  padding-bottom: 4rem;
+}
+.container { max-width: 900px; margin: 0 auto; padding: 1rem; }
+header {
+  text-align: center;
+  padding: 1.5rem 1rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+header h1 {
+  font-size: 1.6rem;
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 0.4rem;
+}
+.controls {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  margin-top: 0.8rem;
+}
+.controls button, .controls select {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 0.45rem 0.9rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.controls button.active { background: var(--accent); color: white; border-color: var(--accent); }
+nav.tabs {
+  display: flex;
+  gap: 0.4rem;
+  justify-content: center;
+  margin: 1rem 0;
+  flex-wrap: wrap;
+}
+nav.tabs button {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  padding: 0.6rem 1rem;
+  border-bottom: 2px solid transparent;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+nav.tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+.section { display: none; }
+.section.active { display: block; }
+.card-grid { display: flex; flex-direction: column; gap: 1rem; }
+.flashcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  min-height: 180px;
+  perspective: 1000px;
+  cursor: pointer;
+}
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  min-height: 180px;
+  transition: transform 0.5s;
+  transform-style: preserve-3d;
+}
+.flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+.flashcard-front, .flashcard-back {
+  position: absolute;
+  width: 100%;
+  min-height: 180px;
+  backface-visibility: hidden;
+  padding: 1.2rem;
+  border-radius: var(--radius);
+}
+.flashcard-back { transform: rotateY(180deg); background: #1e2130; }
+.flashcard h3 { margin-bottom: 0.4rem; }
+.diff { font-size: 0.7rem; padding: 0.15rem 0.5rem; border-radius: 999px; font-weight: 600; }
+.diff.easy { background: rgba(61,214,140,0.15); color: var(--easy); }
+.diff.medium { background: rgba(245,166,35,0.15); color: var(--medium); }
+.diff.hard { background: rgba(255,107,107,0.15); color: var(--hard); }
+.card-actions { margin-top: 0.8rem; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.card-actions button { font-size: 0.8rem; padding: 0.35rem 0.7rem; }
+pre {
+  background: #0d0f16;
+  padding: 0.8rem;
+  border-radius: 8px;
+  overflow-x: auto;
+  font-size: 0.85rem;
+  margin: 0.6rem 0;
+  color: #c4b5fd;
+}
+.insight { background: rgba(108,140,255,0.1); padding: 0.7rem; border-radius: 8px; margin: 0.5rem 0; font-size: 0.9rem; }
+.progress { text-align: center; margin: 0.5rem 0; color: var(--muted); font-size: 0.9rem; }
+.pattern-block, .lang-block {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.2rem;
+  margin-bottom: 1rem;
+}
+.pattern-block h2, .lang-block h2 { margin-bottom: 0.6rem; color: var(--accent2); }
+.filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.filter-bar select, .filter-bar button { font-size: 0.85rem; }
+@media (max-width: 600px) {
+  .controls, .filter-bar { justify-content: stretch; }
+  header h1 { font-size: 1.4rem; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>FAANG DSA Mindset Trainer</h1>
+  <div class="progress" id="progress">0 / 0 known</div>
+  <div class="controls">
+    <button id="lang-py" class="active">Python</button>
+    <button id="lang-js">JavaScript</button>
+  </div>
+</header>
+<div class="container">
+  <nav class="tabs">
+    <button data-tab="cards" class="active">Cards</button>
+    <button data-tab="reference">Reference</button>
+  </nav>
+
+  <!-- CARDS SECTION -->
+  <div id="cards" class="section active">
+    <div class="filter-bar">
+      <select id="filter-pattern">
+        <option value="all">All Patterns</option>
+        <option value="arrays">Arrays & Hashing</option>
+        <option value="two-pointers">Two Pointers</option>
+        <option value="sliding">Sliding Window</option>
+        <option value="stack">Stack</option>
+        <option value="linked">Linked List</option>
+        <option value="trees">Trees</option>
+        <option value="heap">Heap</option>
+        <option value="graphs">Graphs / Matrix</option>
+        <option value="dp">Dynamic Programming</option>
+        <option value="binary">Binary Search</option>
+        <option value="backtracking">Backtracking</option>
+        <option value="greedy">Greedy</option>
+        <option value="arrays">Arrays & Hashing</option>
+        <option value="linked">Linked List</option>
+        <option value="stack">Stack</option>
+        <option value="heap">Heap</option>
+        <option value="graphs">Graphs / Matrix</option>
+        <option value="two-pointers">Two Pointers</option>
+        <option value="sliding">Sliding Window</option>
+        <option value="stack">Stack</option>
+        <option value="binary">Binary Search</option>
+        <option value="linked">Linked List</option>
+        <option value="trees">Trees</option>
+        <option value="heap">Heap</option>
+        <option value="graphs">Graphs</option>
+        <option value="dp">DP</option>
+      </select>
+      <select id="filter-diff">
+        <option value="all">All Difficulties</option>
+        <option value="easy">Easy</option>
+        <option value="medium">Medium</option>
+        <option value="hard">Hard</option>
+      </select>
+      <button id="random-btn">Random Card</button>
+      <button id="review-only">Review Only</button>
+    </div>
+    <div class="card-grid" id="card-container"></div>
+  </div>
+
+  <!-- REFERENCE SECTION -->
+  <div id="reference" class="section">
+    <div class="pattern-block">
+      <h2>Problem-Solving Mindset (Harvard-style)</h2>
+      <ol style="padding-left:1.2rem; color:var(--muted);">
+        <li><strong>Clarify & Constraints</strong> — Input size? What are we optimizing? Edge cases?</li>
+        <li><strong>Brute Force First</strong> — What's the obvious solution? Why is it slow?</li>
+        <li><strong>Identify the Bottleneck</strong> — What repeated work can we eliminate?</li>
+        <li><strong>Choose the Abstraction</strong> — Why this data structure / pattern?</li>
+        <li><strong>Refine & Analyze</strong> — Clean implementation + complexity.</li>
+        <li><strong>Generalize</strong> — What other problems use the same insight?</li>
+      </ol>
+    </div>
+    <div class="pattern-block">
+      <h2>Arrays & Hashing — Niche Approach</h2>
+      <div class="insight"><strong>Key insight:</strong> Trade space for time. Remember what you've seen so you never re-scan.</div>
+      <p><strong>When to use:</strong> Need O(1) lookups, frequencies, duplicates, grouping.<br>
+      <strong>When not:</strong> Already sorted (prefer two pointers), strict O(1) space.</p>
+      <pre class="code-py"># Frequency count
+from collections import Counter
+freq = Counter(nums)
+
+# Two Sum style
+seen = {}
+for i, num in enumerate(nums):
+    if target - num in seen:
+        return [seen[target - num], i]
+    seen[num] = i</pre>
+      <pre class="code-js" style="display:none">// Frequency
+const freq = new Map();
+nums.forEach(n => freq.set(n, (freq.get(n) || 0) + 1));
+
+// Two Sum
+const seen = new Map();
+for (let i = 0; i < nums.length; i++) {
+  if (seen.has(target - nums[i])) return [seen.get(target - nums[i]), i];
+  seen.set(nums[i], i);
+}</pre>
+    </div>
+    <div class="pattern-block">
+      <h2>Two Pointers — Niche Approach</h2>
+      <div class="insight"><strong>Key insight:</strong> Move two indices intelligently on sorted data to avoid nested loops.</div>
+      <pre class="code-py">left, right = 0, len(nums) - 1
+while left < right:
+    s = nums[left] + nums[right]
+    if s == target: return [left, right]
+    elif s < target: left += 1
+    else: right -= 1</pre>
+      <pre class="code-js" style="display:none">let left = 0, right = nums.length - 1;
+while (left < right) {
+  const s = nums[left] + nums[right];
+  if (s === target) return [left, right];
+  s < target ? left++ : right--;
+}</pre>
+    </div>
+    <div class="pattern-block">
+      <h2>Sliding Window — Niche Approach</h2>
+      <div class="insight"><strong>Key insight:</strong> Maintain a contiguous window and expand/shrink while tracking a condition.</div>
+      <pre class="code-py">left = 0
+for right in range(len(s)):
+    # add s[right]
+    while invalid:
+        # remove s[left]
+        left += 1
+    # update answer</pre>
+      <pre class="code-js" style="display:none">let left = 0;
+for (let right = 0; right < s.length; right++) {
+  // add s[right]
+  while (invalid) {
+    // remove s[left]
+    left++;
+  }
+  // update answer
+}</pre>
+    </div>
+    <!-- More patterns can be expanded similarly -->
+    <div class="pattern-block">
+      <h2>Linked List — Niche Approach</h2>
+      <div class="insight"><strong>Key insight:</strong> Most problems are solved with two pointers (slow/fast) or a dummy node. Never lose the reference to the next node.</div>
+      <p><strong>When to use:</strong> Reversal, cycle detection, middle of list, merging.<br>
+      <strong>When not:</strong> Need random access (use array instead).</p>
+      <pre class="code-py"># Reverse linked list
+prev = None
+curr = head
+while curr:
+    nxt = curr.next
+    curr.next = prev
+    prev = curr
+    curr = nxt
+return prev
+
+# Dummy node for easier head handling
+dummy = ListNode(0)
+dummy.next = head</pre>
+      <pre class="code-js" style="display:none">// Reverse
+let prev = null, curr = head;
+while (curr) {
+  const nxt = curr.next;
+  curr.next = prev;
+  prev = curr;
+  curr = nxt;
+}
+return prev;
+
+// Dummy
+const dummy = new ListNode(0);
+dummy.next = head;</pre>
+    </div>
+
+    <div class="pattern-block">
+      <h2>Stack — Niche Approach</h2>
+      <div class="insight"><strong>Key insight:</strong> LIFO is perfect for matching pairs, nested structures, or "next greater" problems. Monotonic stacks keep elements in order.</div>
+      <p><strong>When to use:</strong> Valid parentheses, next greater element, daily temperatures, histogram problems.<br>
+      <strong>When not:</strong> You need FIFO order (use queue).</p>
+      <pre class="code-py">stack = []
+for c in s:
+    if c == '(':
+        stack.append(c)
+    else:
+        if not stack: return False
+        stack.pop()
+return not stack
+
+# Monotonic decreasing stack (next greater)
+stack = []
+result = [-1] * len(nums)
+for i, num in enumerate(nums):
+    while stack and nums[stack[-1]] < num:
+        result[stack.pop()] = num
+    stack.append(i)</pre>
+      <pre class="code-js" style="display:none">const stack = [];
+for (const c of s) {
+  if (c === '(') stack.push(c);
+  else {
+    if (!stack.length) return false;
+    stack.pop();
+  }
+}
+return stack.length === 0;
+
+// Monotonic
+const stack = [];
+const result = new Array(nums.length).fill(-1);
+for (let i = 0; i < nums.length; i++) {
+  while (stack.length && nums[stack.at(-1)] < nums[i]) {
+    result[stack.pop()] = nums[i];
+  }
+  stack.push(i);
+}</pre>
+    </div>
+
+    <div class="pattern-block">
+      <h2>Queue / BFS — Niche Approach</h2>
+      <div class="insight"><strong>Key insight:</strong> Level-order processing. Use a queue to explore neighbors layer by layer (shortest path in unweighted graphs, tree level order).</div>
+      <p><strong>When to use:</strong> Shortest path, level-order traversal, multi-source problems.<br>
+      <strong>When not:</strong> You need LIFO or recursive DFS is cleaner.</p>
+      <pre class="code-py">from collections import deque
+q = deque([start])
+visited = {start}
+while q:
+    node = q.popleft()
+    for nei in graph[node]:
+        if nei not in visited:
+            visited.add(nei)
+            q.append(nei)</pre>
+      <pre class="code-js" style="display:none">const q = [start];
+const visited = new Set([start]);
+while (q.length) {
+  const node = q.shift();
+  for (const nei of graph[node] || []) {
+    if (!visited.has(nei)) {
+      visited.add(nei);
+      q.push(nei);
+    }
+  }
+}</pre>
+    </div>
+
+    <div class="pattern-block">
+      <h2>Heap / Priority Queue — Niche Approach</h2>
+      <div class="insight"><strong>Key insight:</strong> Always access the smallest (or largest) element in O(log n). Perfect for top-K, merging sorted lists, or Dijkstra.</div>
+      <p><strong>When to use:</strong> Kth largest, merge K lists, scheduling, shortest path with weights.<br>
+      <strong>When not:</strong> You only need full sort once (sort is fine) or simple frequency (Counter is enough).</p>
+      <pre class="code-py">import heapq
+# Min-heap (default)
+heap = []
+heapq.heappush(heap, val)
+smallest = heapq.heappop(heap)
+
+# Max-heap trick (negate)
+heapq.heappush(heap, -val)
+largest = -heapq.heappop(heap)
+
+# Top K frequent
+import heapq
+from collections import Counter
+count = Counter(nums)
+return heapq.nlargest(k, count.keys(), key=count.get)</pre>
+      <pre class="code-js" style="display:none">// No built-in heap in JS — use array + sort for interviews, or implement binary heap
+// For top-K: sort by frequency
+const count = {};
+nums.forEach(n => count[n] = (count[n] || 0) + 1);
+return Object.entries(count)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, k)
+  .map(([n]) => +n);
+
+// Or use a library / write a simple heap if required</pre>
+    </div>
+
+    <div class="pattern-block">
+      <h2>Matrix — Niche Approach</h2>
+      <div class="insight"><strong>Key insight:</strong> Treat as a graph. Use DFS/BFS for connected components, or process layer by layer for rotations/spirals. Watch boundaries carefully.</div>
+      <p><strong>When to use:</strong> Islands, flood fill, spiral order, rotate image, shortest path in grid.<br>
+      <strong>When not:</strong> Simple row/column aggregates (can often do with arrays only).</p>
+      <pre class="code-py"># DFS island count
+def dfs(r, c):
+    if not (0 <= r < rows and 0 <= c < cols) or grid[r][c] != '1':
+        return
+    grid[r][c] = '0'
+    for dr, dc in [(1,0),(-1,0),(0,1),(0,-1)]:
+        dfs(r+dr, c+dc)
+
+# Directions
+dirs = [(1,0), (-1,0), (0,1), (0,-1)]</pre>
+      <pre class="code-js" style="display:none">function dfs(r, c) {
+  if (r < 0 || r >= rows || c < 0 || c >= cols || grid[r][c] !== '1') return;
+  grid[r][c] = '0';
+  [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr, dc]) => dfs(r+dr, c+dc));
+}
+
+const dirs = [[1,0],[-1,0],[0,1],[0,-1]];</pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const cards = [
+  // ===== ARRAYS & HASHING =====
+  {id:1, name:"Contains Duplicate", diff:"easy", pattern:"arrays", prompt:"Return true if any value appears at least twice.",
+   insight:"Hash set for O(1) membership.", thinking:"Nested loops re-check. Set eliminates that.",
+   py:`def containsDuplicate(nums):\n    return len(nums) != len(set(nums))`,
+   js:`function containsDuplicate(nums) {\n  return new Set(nums).size !== nums.length;\n}`},
+  {id:2, name:"Valid Anagram", diff:"easy", pattern:"arrays", prompt:"Return true if t is an anagram of s.",
+   insight:"Frequency count or sort.", thinking:"Sort is simple; Counter is clearer and O(n).",
+   py:`from collections import Counter\ndef isAnagram(s, t):\n    return Counter(s) == Counter(t)`,
+   js:`function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const c = {};\n  for (const ch of s) c[ch] = (c[ch]||0)+1;\n  for (const ch of t) { if (!c[ch]) return false; c[ch]--; }\n  return true;\n}`},
+  {id:3, name:"Two Sum", diff:"easy", pattern:"arrays", prompt:"Return indices of two numbers that add up to target.",
+   insight:"Hash map of value → index.", thinking:"Need O(1) complement lookup.",
+   py:`def twoSum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target-n in seen: return [seen[target-n], i]\n        seen[n] = i`,
+   js:`function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i=0; i<nums.length; i++) {\n    if (seen.has(target-nums[i])) return [seen.get(target-nums[i]), i];\n    seen.set(nums[i], i);\n  }\n}`},
+  {id:4, name:"Group Anagrams", diff:"medium", pattern:"arrays", prompt:"Group anagrams together.",
+   insight:"Sorted string as key.", thinking:"Canonical form groups them in one pass.",
+   py:`from collections import defaultdict\ndef groupAnagrams(strs):\n    g = defaultdict(list)\n    for s in strs: g[''.join(sorted(s))].append(s)\n    return list(g.values())`,
+   js:`function groupAnagrams(strs) {\n  const g = new Map();\n  for (const s of strs) {\n    const k = s.split('').sort().join('');\n    if (!g.has(k)) g.set(k, []);\n    g.get(k).push(s);\n  }\n  return [...g.values()];\n}`},
+  {id:5, name:"Top K Frequent", diff:"medium", pattern:"arrays", prompt:"Return the k most frequent elements.",
+   insight:"Counter + heap or bucket.", thinking:"Heap of size k is O(n log k).",
+   py:`from collections import Counter\nimport heapq\ndef topKFrequent(nums, k):\n    return heapq.nlargest(k, Counter(nums).keys(), key=Counter(nums).get)`,
+   js:`function topKFrequent(nums, k) {\n  const c = {};\n  nums.forEach(n => c[n]=(c[n]||0)+1);\n  return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,k).map(([n])=>+n);\n}`},
+  {id:6, name:"Product of Array Except Self", diff:"medium", pattern:"arrays", prompt:"Return array where answer[i] is product of all elements except nums[i].",
+   insight:"Prefix and suffix products.", thinking:"Avoid division. Two passes.",
+   py:`def productExceptSelf(nums):\n    n=len(nums); res=[1]*n\n    left=1\n    for i in range(n): res[i]=left; left*=nums[i]\n    right=1\n    for i in range(n-1,-1,-1): res[i]*=right; right*=nums[i]\n    return res`,
+   js:`function productExceptSelf(nums) {\n  const n=nums.length, res=Array(n).fill(1);\n  let left=1;\n  for (let i=0;i<n;i++) { res[i]=left; left*=nums[i]; }\n  let right=1;\n  for (let i=n-1;i>=0;i--) { res[i]*=right; right*=nums[i]; }\n  return res;\n}`},
+  {id:7, name:"Longest Consecutive Sequence", diff:"medium", pattern:"arrays", prompt:"Return length of longest consecutive elements sequence.",
+   insight:"Set + only start counting from sequence starts.", thinking:"O(n) by skipping non-starts.",
+   py:`def longestConsecutive(nums):\n    s=set(nums); best=0\n    for n in s:\n        if n-1 not in s:\n            curr=n; length=1\n            while curr+1 in s: curr+=1; length+=1\n            best=max(best,length)\n    return best`,
+   js:`function longestConsecutive(nums) {\n  const s=new Set(nums); let best=0;\n  for (const n of s) {\n    if (!s.has(n-1)) {\n      let curr=n, len=1;\n      while (s.has(curr+1)) { curr++; len++; }\n      best=Math.max(best,len);\n    }\n  }\n  return best;\n}`},
+  {id:8, name:"Valid Sudoku", diff:"medium", pattern:"arrays", prompt:"Determine if a 9x9 Sudoku board is valid.",
+   insight:"Track seen rows, cols, and boxes with sets.", thinking:"Check constraints without solving.",
+   py:`def isValidSudoku(board):\n    rows=[set() for _ in range(9)]\n    cols=[set() for _ in range(9)]\n    boxes=[set() for _ in range(9)]\n    for r in range(9):\n        for c in range(9):\n            v=board[r][c]\n            if v=='.': continue\n            b=(r//3)*3+c//3\n            if v in rows[r] or v in cols[c] or v in boxes[b]: return False\n            rows[r].add(v); cols[c].add(v); boxes[b].add(v)\n    return True`,
+   js:`function isValidSudoku(board) {\n  const rows=Array.from({length:9},()=>new Set());\n  const cols=Array.from({length:9},()=>new Set());\n  const boxes=Array.from({length:9},()=>new Set());\n  for (let r=0;r<9;r++) for (let c=0;c<9;c++) {\n    const v=board[r][c]; if (v==='.') continue;\n    const b=Math.floor(r/3)*3+Math.floor(c/3);\n    if (rows[r].has(v)||cols[c].has(v)||boxes[b].has(v)) return false;\n    rows[r].add(v); cols[c].add(v); boxes[b].add(v);\n  }\n  return true;\n}`},
+  {id:9, name:"Encode and Decode Strings", diff:"medium", pattern:"arrays", prompt:"Design encode/decode for list of strings.",
+   insight:"Length-prefix encoding.", thinking:"Delimiter alone fails if delimiter appears in string.",
+   py:`def encode(strs):\n    return ''.join(f'{len(s)}#{s}' for s in strs)\ndef decode(s):\n    res=[]; i=0\n    while i<len(s):\n        j=s.find('#',i)\n        length=int(s[i:j])\n        res.append(s[j+1:j+1+length])\n        i=j+1+length\n    return res`,
+   js:`function encode(strs) { return strs.map(s=>s.length+'#'+s).join(''); }\nfunction decode(s) {\n  const res=[]; let i=0;\n  while (i<s.length) {\n    const j=s.indexOf('#',i);\n    const len=+s.slice(i,j);\n    res.push(s.slice(j+1,j+1+len));\n    i=j+1+len;\n  }\n  return res;\n}`},
+  {id:10, name:"First Missing Positive", diff:"hard", pattern:"arrays", prompt:"Find the smallest missing positive integer.",
+   insight:"Place each number in its 'correct' index.", thinking:"O(n) time, O(1) space by using the array itself.",
+   py:`def firstMissingPositive(nums):\n    n=len(nums)\n    for i in range(n):\n        while 1<=nums[i]<=n and nums[nums[i]-1]!=nums[i]:\n            nums[nums[i]-1], nums[i] = nums[i], nums[nums[i]-1]\n    for i in range(n):\n        if nums[i]!=i+1: return i+1\n    return n+1`,
+   js:`function firstMissingPositive(nums) {\n  const n=nums.length;\n  for (let i=0;i<n;i++) {\n    while (nums[i]>=1 && nums[i]<=n && nums[nums[i]-1]!==nums[i]) {\n      const t=nums[nums[i]-1]; nums[nums[i]-1]=nums[i]; nums[i]=t;\n    }\n  }\n  for (let i=0;i<n;i++) if (nums[i]!==i+1) return i+1;\n  return n+1;\n}`},
+
+  // ===== TWO POINTERS =====
+  {id:11, name:"Valid Palindrome", diff:"easy", pattern:"two-pointers", prompt:"Check if string is a palindrome considering only alphanumeric.",
+   insight:"Two pointers from ends, skip non-alnum.", thinking:"Avoid extra space of cleaning the string first.",
+   py:`def isPalindrome(s):\n    l,r=0,len(s)-1\n    while l<r:\n        while l<r and not s[l].isalnum(): l+=1\n        while l<r and not s[r].isalnum(): r-=1\n        if s[l].lower()!=s[r].lower(): return False\n        l+=1; r-=1\n    return True`,
+   js:`function isPalindrome(s) {\n  let l=0,r=s.length-1;\n  while (l<r) {\n    while (l<r && !/[a-z0-9]/i.test(s[l])) l++;\n    while (l<r && !/[a-z0-9]/i.test(s[r])) r--;\n    if (s[l].toLowerCase()!==s[r].toLowerCase()) return false;\n    l++; r--;\n  }\n  return true;\n}`},
+  {id:12, name:"Two Sum II", diff:"medium", pattern:"two-pointers", prompt:"Sorted array, return 1-indexed positions that sum to target.",
+   insight:"Two pointers on sorted array.", thinking:"Move left if sum too small, right if too big.",
+   py:`def twoSum(numbers, target):\n    l,r=0,len(numbers)-1\n    while l<r:\n        s=numbers[l]+numbers[r]\n        if s==target: return [l+1,r+1]\n        elif s<target: l+=1\n        else: r-=1`,
+   js:`function twoSum(numbers, target) {\n  let l=0,r=numbers.length-1;\n  while (l<r) {\n    const s=numbers[l]+numbers[r];\n    if (s===target) return [l+1,r+1];\n    s<target ? l++ : r--;\n  }\n}`},
+  {id:13, name:"3Sum", diff:"medium", pattern:"two-pointers", prompt:"Find all unique triplets that sum to zero.",
+   insight:"Sort + fix one + two pointers.", thinking:"Sorting enables two pointers and easy duplicate skipping.",
+   py:`def threeSum(nums):\n    nums.sort(); res=[]\n    for i in range(len(nums)):\n        if i and nums[i]==nums[i-1]: continue\n        l,r=i+1,len(nums)-1\n        while l<r:\n            s=nums[i]+nums[l]+nums[r]\n            if s==0:\n                res.append([nums[i],nums[l],nums[r]])\n                l+=1; r-=1\n                while l<r and nums[l]==nums[l-1]: l+=1\n                while l<r and nums[r]==nums[r+1]: r-=1\n            elif s<0: l+=1\n            else: r-=1\n    return res`,
+   js:`function threeSum(nums) {\n  nums.sort((a,b)=>a-b); const res=[];\n  for (let i=0;i<nums.length;i++) {\n    if (i&&nums[i]===nums[i-1]) continue;\n    let l=i+1,r=nums.length-1;\n    while (l<r) {\n      const s=nums[i]+nums[l]+nums[r];\n      if (s===0) {\n        res.push([nums[i],nums[l],nums[r]]);\n        l++; r--;\n        while (l<r&&nums[l]===nums[l-1]) l++;\n        while (l<r&&nums[r]===nums[r+1]) r--;\n      } else s<0 ? l++ : r--;\n    }\n  }\n  return res;\n}`},
+  {id:14, name:"Container With Most Water", diff:"medium", pattern:"two-pointers", prompt:"Find two lines that form a container with the most water.",
+   insight:"Two pointers, always move the shorter one.", thinking:"Area is limited by the shorter height.",
+   py:`def maxArea(height):\n    l,r=0,len(height)-1; best=0\n    while l<r:\n        best=max(best, min(height[l],height[r])*(r-l))\n        if height[l]<height[r]: l+=1\n        else: r-=1\n    return best`,
+   js:`function maxArea(height) {\n  let l=0,r=height.length-1,best=0;\n  while (l<r) {\n    best=Math.max(best, Math.min(height[l],height[r])*(r-l));\n    height[l]<height[r] ? l++ : r--;\n  }\n  return best;\n}`},
+  {id:15, name:"Trapping Rain Water", diff:"hard", pattern:"two-pointers", prompt:"Compute how much water can be trapped.",
+   insight:"Two pointers tracking leftMax/rightMax.", thinking:"Water at a point is min(leftMax, rightMax) - height.",
+   py:`def trap(height):\n    l,r=0,len(height)-1\n    lm=rm=0; water=0\n    while l<r:\n        if height[l]<height[r]:\n            lm=max(lm,height[l]); water+=lm-height[l]; l+=1\n        else:\n            rm=max(rm,height[r]); water+=rm-height[r]; r-=1\n    return water`,
+   js:`function trap(height) {\n  let l=0,r=height.length-1,lm=0,rm=0,water=0;\n  while (l<r) {\n    if (height[l]<height[r]) {\n      lm=Math.max(lm,height[l]); water+=lm-height[l]; l++;\n    } else {\n      rm=Math.max(rm,height[r]); water+=rm-height[r]; r--;\n    }\n  }\n  return water;\n}`},
+  {id:16, name:"Remove Duplicates from Sorted Array", diff:"easy", pattern:"two-pointers", prompt:"Remove duplicates in-place, return new length.",
+   insight:"Slow pointer for write position.", thinking:"Fast pointer scans, slow only advances on unique.",
+   py:`def removeDuplicates(nums):\n    if not nums: return 0\n    slow=0\n    for fast in range(1,len(nums)):\n        if nums[fast]!=nums[slow]:\n            slow+=1; nums[slow]=nums[fast]\n    return slow+1`,
+   js:`function removeDuplicates(nums) {\n  if (!nums.length) return 0;\n  let slow=0;\n  for (let fast=1;fast<nums.length;fast++) {\n    if (nums[fast]!==nums[slow]) nums[++slow]=nums[fast];\n  }\n  return slow+1;\n}`},
+  {id:17, name:"Sort Colors", diff:"medium", pattern:"two-pointers", prompt:"Sort array of 0s, 1s, 2s in-place.",
+   insight:"Dutch national flag — three pointers.", thinking:"One pass with low/mid/high.",
+   py:`def sortColors(nums):\n    low=mid=0; high=len(nums)-1\n    while mid<=high:\n        if nums[mid]==0:\n            nums[low],nums[mid]=nums[mid],nums[low]; low+=1; mid+=1\n        elif nums[mid]==1: mid+=1\n        else:\n            nums[mid],nums[high]=nums[high],nums[mid]; high-=1`,
+   js:`function sortColors(nums) {\n  let low=0,mid=0,high=nums.length-1;\n  while (mid<=high) {\n    if (nums[mid]===0) { [nums[low],nums[mid]]=[nums[mid],nums[low]]; low++; mid++; }\n    else if (nums[mid]===1) mid++;\n    else { [nums[mid],nums[high]]=[nums[high],nums[mid]]; high--; }\n  }\n}`},
+  {id:18, name:"4Sum", diff:"medium", pattern:"two-pointers", prompt:"Find all unique quadruplets that sum to target.",
+   insight:"Sort + two nested loops + two pointers.", thinking:"Generalization of 3Sum.",
+   py:`def fourSum(nums, target):\n    nums.sort(); res=[]; n=len(nums)\n    for i in range(n):\n        if i and nums[i]==nums[i-1]: continue\n        for j in range(i+1,n):\n            if j>i+1 and nums[j]==nums[j-1]: continue\n            l,r=j+1,n-1\n            while l<r:\n                s=nums[i]+nums[j]+nums[l]+nums[r]\n                if s==target:\n                    res.append([nums[i],nums[j],nums[l],nums[r]])\n                    l+=1; r-=1\n                    while l<r and nums[l]==nums[l-1]: l+=1\n                    while l<r and nums[r]==nums[r+1]: r-=1\n                elif s<target: l+=1\n                else: r-=1\n    return res`,
+   js:`function fourSum(nums, target) {\n  nums.sort((a,b)=>a-b); const res=[]; const n=nums.length;\n  for (let i=0;i<n;i++) {\n    if (i&&nums[i]===nums[i-1]) continue;\n    for (let j=i+1;j<n;j++) {\n      if (j>i+1&&nums[j]===nums[j-1]) continue;\n      let l=j+1,r=n-1;\n      while (l<r) {\n        const s=nums[i]+nums[j]+nums[l]+nums[r];\n        if (s===target) {\n          res.push([nums[i],nums[j],nums[l],nums[r]]);\n          l++; r--;\n          while (l<r&&nums[l]===nums[l-1]) l++;\n          while (l<r&&nums[r]===nums[r+1]) r--;\n        } else s<target ? l++ : r--;\n      }\n    }\n  }\n  return res;\n}`},
+  {id:19, name:"Longest Repeating Character Replacement", diff:"medium", pattern:"two-pointers", prompt:"Longest substring with same letter after at most k replacements.",
+   insight:"Sliding window + max frequency in window.", thinking:"Window is valid if length - maxFreq <= k.",
+   py:`def characterReplacement(s, k):\n    count={}; l=0; best=0; maxf=0\n    for r in range(len(s)):\n        count[s[r]]=count.get(s[r],0)+1\n        maxf=max(maxf,count[s[r]])\n        while (r-l+1)-maxf>k:\n            count[s[l]]-=1; l+=1\n        best=max(best,r-l+1)\n    return best`,
+   js:`function characterReplacement(s, k) {\n  const count={}; let l=0,best=0,maxf=0;\n  for (let r=0;r<s.length;r++) {\n    count[s[r]]=(count[s[r]]||0)+1;\n    maxf=Math.max(maxf,count[s[r]]);\n    while (r-l+1-maxf>k) { count[s[l]]--; l++; }\n    best=Math.max(best,r-l+1);\n  }\n  return best;\n}`},
+  {id:20, name:"Minimum Window Substring", diff:"hard", pattern:"two-pointers", prompt:"Smallest window in s that covers all characters in t.",
+   insight:"Sliding window + need/have counters.", thinking:"Expand until valid, then shrink.",
+   py:`from collections import Counter\ndef minWindow(s, t):\n    need=Counter(t); missing=len(t)\n    l=0; best=float('inf'); start=0\n    for r,c in enumerate(s):\n        if need[c]>0: missing-=1\n        need[c]-=1\n        while missing==0:\n            if r-l+1<best: best=r-l+1; start=l\n            need[s[l]]+=1\n            if need[s[l]]>0: missing+=1\n            l+=1\n    return '' if best==float('inf') else s[start:start+best]`,
+   js:`function minWindow(s, t) {\n  const need={}; for (const c of t) need[c]=(need[c]||0)+1;\n  let missing=t.length, l=0, best=Infinity, start=0;\n  for (let r=0;r<s.length;r++) {\n    if (need[s[r]]>0) missing--;\n    need[s[r]]=(need[s[r]]||0)-1;\n    while (missing===0) {\n      if (r-l+1<best) { best=r-l+1; start=l; }\n      need[s[l]]++;\n      if (need[s[l]]>0) missing++;\n      l++;\n    }\n  }\n  return best===Infinity ? '' : s.slice(start,start+best);\n}`},
+
+  // ===== SLIDING WINDOW =====
+  {id:21, name:"Best Time to Buy and Sell Stock", diff:"easy", pattern:"sliding", prompt:"Max profit from one buy and one sell.",
+   insight:"Track min price so far.", thinking:"Single pass, update profit when price > min.",
+   py:`def maxProfit(prices):\n    mn=float('inf'); best=0\n    for p in prices:\n        mn=min(mn,p); best=max(best,p-mn)\n    return best`,
+   js:`function maxProfit(prices) {\n  let mn=Infinity,best=0;\n  for (const p of prices) { mn=Math.min(mn,p); best=Math.max(best,p-mn); }\n  return best;\n}`},
+  {id:22, name:"Longest Substring Without Repeating", diff:"medium", pattern:"sliding", prompt:"Length of longest substring without repeating characters.",
+   insight:"Sliding window + set or map of last seen.", thinking:"Move left past the duplicate.",
+   py:`def lengthOfLongestSubstring(s):\n    seen={}; l=0; best=0\n    for r,c in enumerate(s):\n        if c in seen and seen[c]>=l: l=seen[c]+1\n        seen[c]=r; best=max(best,r-l+1)\n    return best`,
+   js:`function lengthOfLongestSubstring(s) {\n  const seen={}; let l=0,best=0;\n  for (let r=0;r<s.length;r++) {\n    if (s[r] in seen && seen[s[r]]>=l) l=seen[s[r]]+1;\n    seen[s[r]]=r; best=Math.max(best,r-l+1);\n  }\n  return best;\n}`},
+  {id:23, name:"Longest Repeating Character Replacement", diff:"medium", pattern:"sliding", prompt:"Longest window with same char after ≤k replacements.",
+   insight:"Window valid if len - maxFreq ≤ k.", thinking:"Expand right, shrink left when invalid.",
+   py:`def characterReplacement(s, k):\n    count={}; l=maxf=best=0\n    for r in range(len(s)):\n        count[s[r]]=count.get(s[r],0)+1\n        maxf=max(maxf,count[s[r]])\n        while r-l+1-maxf>k:\n            count[s[l]]-=1; l+=1\n        best=max(best,r-l+1)\n    return best`,
+   js:`function characterReplacement(s, k) {\n  const count={}; let l=0,maxf=0,best=0;\n  for (let r=0;r<s.length;r++) {\n    count[s[r]]=(count[s[r]]||0)+1;\n    maxf=Math.max(maxf,count[s[r]]);\n    while (r-l+1-maxf>k) count[s[l++]]--;\n    best=Math.max(best,r-l+1);\n  }\n  return best;\n}`},
+  {id:24, name:"Permutation in String", diff:"medium", pattern:"sliding", prompt:"Return true if s2 contains a permutation of s1.",
+   insight:"Fixed-size window + frequency match.", thinking:"Compare counts of window of length len(s1).",
+   py:`from collections import Counter\ndef checkInclusion(s1, s2):\n    if len(s1)>len(s2): return False\n    need=Counter(s1); window=Counter(s2[:len(s1)])\n    if need==window: return True\n    for i in range(len(s1),len(s2)):\n        window[s2[i]]+=1\n        window[s2[i-len(s1)]]-=1\n        if window[s2[i-len(s1)]]==0: del window[s2[i-len(s1)]]\n        if need==window: return True\n    return False`,
+   js:`function checkInclusion(s1, s2) {\n  if (s1.length>s2.length) return false;\n  const need={}, win={};\n  for (const c of s1) need[c]=(need[c]||0)+1;\n  for (let i=0;i<s1.length;i++) win[s2[i]]=(win[s2[i]]||0)+1;\n  const eq=()=>Object.keys(need).every(k=>need[k]===win[k]);\n  if (eq()) return true;\n  for (let i=s1.length;i<s2.length;i++) {\n    win[s2[i]]=(win[s2[i]]||0)+1;\n    win[s2[i-s1.length]]--;\n    if (win[s2[i-s1.length]]===0) delete win[s2[i-s1.length]];\n    if (eq()) return true;\n  }\n  return false;\n}`},
+  {id:25, name:"Minimum Window Substring", diff:"hard", pattern:"sliding", prompt:"Smallest window in s covering all of t.",
+   insight:"Expand until valid, then shrink.", thinking:"Track missing count.",
+   py:`from collections import Counter\ndef minWindow(s, t):\n    need=Counter(t); missing=len(t); l=start=0; best=float('inf')\n    for r,c in enumerate(s):\n        if need[c]>0: missing-=1\n        need[c]-=1\n        while missing==0:\n            if r-l+1<best: best,start=r-l+1,l\n            need[s[l]]+=1\n            if need[s[l]]>0: missing+=1\n            l+=1\n    return '' if best==float('inf') else s[start:start+best]`,
+   js:`function minWindow(s, t) {\n  const need={}; for (const c of t) need[c]=(need[c]||0)+1;\n  let missing=t.length,l=0,best=Infinity,start=0;\n  for (let r=0;r<s.length;r++) {\n    if ((need[s[r]]||0)>0) missing--;\n    need[s[r]]=(need[s[r]]||0)-1;\n    while (missing===0) {\n      if (r-l+1<best) {best=r-l+1; start=l;}\n      need[s[l]]++;\n      if (need[s[l]]>0) missing++;\n      l++;\n    }\n  }\n  return best===Infinity?'':s.slice(start,start+best);\n}`},
+  {id:26, name:"Sliding Window Maximum", diff:"hard", pattern:"sliding", prompt:"Max in every window of size k.",
+   insight:"Monotonic deque of indices.", thinking:"Deque stores candidates in decreasing order.",
+   py:`from collections import deque\ndef maxSlidingWindow(nums, k):\n    dq=deque(); res=[]\n    for i,n in enumerate(nums):\n        while dq and nums[dq[-1]]<=n: dq.pop()\n        dq.append(i)\n        if dq[0]<=i-k: dq.popleft()\n        if i>=k-1: res.append(nums[dq[0]])\n    return res`,
+   js:`function maxSlidingWindow(nums, k) {\n  const dq=[], res=[];\n  for (let i=0;i<nums.length;i++) {\n    while (dq.length && nums[dq.at(-1)]<=nums[i]) dq.pop();\n    dq.push(i);\n    if (dq[0]<=i-k) dq.shift();\n    if (i>=k-1) res.push(nums[dq[0]]);\n  }\n  return res;\n}`},
+  {id:27, name:"Find All Anagrams", diff:"medium", pattern:"sliding", prompt:"Find all start indices of anagrams of p in s.",
+   insight:"Fixed window frequency match.", thinking:"Same as permutation in string, collect indices.",
+   py:`from collections import Counter\ndef findAnagrams(s, p):\n    if len(p)>len(s): return []\n    need=Counter(p); win=Counter(s[:len(p)]); res=[]\n    if need==win: res.append(0)\n    for i in range(len(p),len(s)):\n        win[s[i]]+=1\n        win[s[i-len(p)]]-=1\n        if win[s[i-len(p)]]==0: del win[s[i-len(p)]]\n        if need==win: res.append(i-len(p)+1)\n    return res`,
+   js:`function findAnagrams(s, p) {\n  if (p.length>s.length) return [];\n  const need={}, win={}; const res=[];\n  for (const c of p) need[c]=(need[c]||0)+1;\n  for (let i=0;i<p.length;i++) win[s[i]]=(win[s[i]]||0)+1;\n  const eq=()=>Object.keys(need).every(k=>need[k]===win[k]);\n  if (eq()) res.push(0);\n  for (let i=p.length;i<s.length;i++) {\n    win[s[i]]=(win[s[i]]||0)+1;\n    win[s[i-p.length]]--;\n    if (win[s[i-p.length]]===0) delete win[s[i-p.length]];\n    if (eq()) res.push(i-p.length+1);\n  }\n  return res;\n}`},
+  {id:28, name:"Maximum Average Subarray", diff:"easy", pattern:"sliding", prompt:"Find contiguous subarray of length k with max average.",
+   insight:"Fixed window sum.", thinking:"Slide and track max sum, divide at end.",
+   py:`def findMaxAverage(nums, k):\n    curr=sum(nums[:k]); best=curr\n    for i in range(k,len(nums)):\n        curr+=nums[i]-nums[i-k]\n        best=max(best,curr)\n    return best/k`,
+   js:`function findMaxAverage(nums, k) {\n  let curr=nums.slice(0,k).reduce((a,b)=>a+b,0), best=curr;\n  for (let i=k;i<nums.length;i++) {\n    curr+=nums[i]-nums[i-k];\n    best=Math.max(best,curr);\n  }\n  return best/k;\n}`},
+  {id:29, name:"Fruit Into Baskets", diff:"medium", pattern:"sliding", prompt:"Longest subarray with at most 2 distinct numbers.",
+   insight:"Sliding window with at most 2 types.", thinking:"Shrink when more than 2 distinct.",
+   py:`def totalFruit(fruits):\n    count={}; l=0; best=0\n    for r,f in enumerate(fruits):\n        count[f]=count.get(f,0)+1\n        while len(count)>2:\n            count[fruits[l]]-=1\n            if count[fruits[l]]==0: del count[fruits[l]]\n            l+=1\n        best=max(best,r-l+1)\n    return best`,
+   js:`function totalFruit(fruits) {\n  const count={}; let l=0,best=0;\n  for (let r=0;r<fruits.length;r++) {\n    count[fruits[r]]=(count[fruits[r]]||0)+1;\n    while (Object.keys(count).length>2) {\n      count[fruits[l]]--;\n      if (count[fruits[l]]===0) delete count[fruits[l]];\n      l++;\n    }\n    best=Math.max(best,r-l+1);\n  }\n  return best;\n}`},
+  {id:30, name:"Subarray Product Less Than K", diff:"medium", pattern:"sliding", prompt:"Number of contiguous subarrays with product < k.",
+   insight:"Expand right, shrink left while product ≥ k.", thinking:"Count valid windows ending at right.",
+   py:`def numSubarrayProductLessThanK(nums, k):\n    if k<=1: return 0\n    prod=1; l=0; res=0\n    for r,n in enumerate(nums):\n        prod*=n\n        while prod>=k:\n            prod//=nums[l]; l+=1\n        res+=r-l+1\n    return res`,
+   js:`function numSubarrayProductLessThanK(nums, k) {\n  if (k<=1) return 0;\n  let prod=1,l=0,res=0;\n  for (let r=0;r<nums.length;r++) {\n    prod*=nums[r];\n    while (prod>=k) prod/=nums[l++];\n    res+=r-l+1;\n  }\n  return res;\n}`},
+
+  // ===== STACK =====
+  {id:31, name:"Valid Parentheses", diff:"easy", pattern:"stack", prompt:"Check if brackets are valid.",
+   insight:"Stack of opening brackets.", thinking:"Pop and match on close.",
+   py:`def isValid(s):\n    st=[]; pairs={')':'(','}':'{',']':'['}\n    for c in s:\n        if c in '({[': st.append(c)\n        elif not st or st.pop()!=pairs[c]: return False\n    return not st`,
+   js:`function isValid(s) {\n  const st=[]; const pairs={')':'(','}':'{',']':'['};\n  for (const c of s) {\n    if ('({['.includes(c)) st.push(c);\n    else if (!st.length || st.pop()!==pairs[c]) return false;\n  }\n  return !st.length;\n}`},
+  {id:32, name:"Min Stack", diff:"medium", pattern:"stack", prompt:"Design stack that supports push, pop, top, getMin in O(1).",
+   insight:"Second stack tracking mins.", thinking:"Push to min stack only when ≤ current min.",
+   py:`class MinStack:\n    def __init__(self):\n        self.st=[]; self.mn=[]\n    def push(self, val):\n        self.st.append(val)\n        self.mn.append(val if not self.mn else min(val,self.mn[-1]))\n    def pop(self):\n        self.st.pop(); self.mn.pop()\n    def top(self): return self.st[-1]\n    def getMin(self): return self.mn[-1]`,
+   js:`class MinStack {\n  constructor() { this.st=[]; this.mn=[]; }\n  push(val) { this.st.push(val); this.mn.push(this.mn.length?Math.min(val,this.mn.at(-1)):val); }\n  pop() { this.st.pop(); this.mn.pop(); }\n  top() { return this.st.at(-1); }\n  getMin() { return this.mn.at(-1); }\n}`},
+  {id:33, name:"Evaluate Reverse Polish Notation", diff:"medium", pattern:"stack", prompt:"Evaluate RPN expression.",
+   insight:"Stack of numbers, apply operator on top two.", thinking:"Classic stack use case.",
+   py:`def evalRPN(tokens):\n    st=[]\n    for t in tokens:\n        if t in '+-*/':\n            b,a=st.pop(),st.pop()\n            if t=='+': st.append(a+b)\n            elif t=='-': st.append(a-b)\n            elif t=='*': st.append(a*b)\n            else: st.append(int(a/b))\n        else: st.append(int(t))\n    return st[0]`,
+   js:`function evalRPN(tokens) {\n  const st=[];\n  for (const t of tokens) {\n    if ('+-*/'.includes(t)) {\n      const b=st.pop(), a=st.pop();\n      if (t==='+') st.push(a+b);\n      else if (t==='-') st.push(a-b);\n      else if (t==='*') st.push(a*b);\n      else st.push(Math.trunc(a/b));\n    } else st.push(+t);\n  }\n  return st[0];\n}`},
+  {id:34, name:"Daily Temperatures", diff:"medium", pattern:"stack", prompt:"For each day, days until a warmer temperature.",
+   insight:"Monotonic decreasing stack of indices.", thinking:"Pop when we find a warmer day.",
+   py:`def dailyTemperatures(temps):\n    res=[0]*len(temps); st=[]\n    for i,t in enumerate(temps):\n        while st and temps[st[-1]]<t:\n            j=st.pop(); res[j]=i-j\n        st.append(i)\n    return res`,
+   js:`function dailyTemperatures(temps) {\n  const res=Array(temps.length).fill(0), st=[];\n  for (let i=0;i<temps.length;i++) {\n    while (st.length && temps[st.at(-1)]<temps[i]) {\n      const j=st.pop(); res[j]=i-j;\n    }\n    st.push(i);\n  }\n  return res;\n}`},
+  {id:35, name:"Car Fleet", diff:"medium", pattern:"stack", prompt:"Number of car fleets that arrive at destination.",
+   insight:"Sort by position, stack of arrival times.", thinking:"A car joins a fleet if it would arrive no later.",
+   py:`def carFleet(target, position, speed):\n    cars=sorted(zip(position,speed), reverse=True)\n    st=[]\n    for p,s in cars:\n        t=(target-p)/s\n        if not st or t>st[-1]: st.append(t)\n    return len(st)`,
+   js:`function carFleet(target, position, speed) {\n  const cars=position.map((p,i)=>[p,speed[i]]).sort((a,b)=>b[0]-a[0]);\n  const st=[];\n  for (const [p,s] of cars) {\n    const t=(target-p)/s;\n    if (!st.length || t>st.at(-1)) st.push(t);\n  }\n  return st.length;\n}`},
+  {id:36, name:"Largest Rectangle in Histogram", diff:"hard", pattern:"stack", prompt:"Largest rectangle area in histogram.",
+   insight:"Monotonic stack of increasing heights.", thinking:"For each bar, find nearest smaller left/right.",
+   py:`def largestRectangleArea(heights):\n    st=[-1]; best=0; heights.append(0)\n    for i,h in enumerate(heights):\n        while st[-1]!=-1 and heights[st[-1]]>=h:\n            height=heights[st.pop()]\n            width=i-st[-1]-1\n            best=max(best,height*width)\n        st.append(i)\n    return best`,
+   js:`function largestRectangleArea(heights) {\n  const st=[-1]; let best=0; heights.push(0);\n  for (let i=0;i<heights.length;i++) {\n    while (st.at(-1)!==-1 && heights[st.at(-1)]>=heights[i]) {\n      const height=heights[st.pop()];\n      const width=i-st.at(-1)-1;\n      best=Math.max(best,height*width);\n    }\n    st.push(i);\n  }\n  return best;\n}`},
+  {id:37, name:"Next Greater Element", diff:"easy", pattern:"stack", prompt:"Next greater element for each in nums1 from nums2.",
+   insight:"Monotonic stack + map.", thinking:"Process nums2 once, store results.",
+   py:`def nextGreaterElement(nums1, nums2):\n    st=[]; nxt={}\n    for n in nums2:\n        while st and st[-1]<n: nxt[st.pop()]=n\n        st.append(n)\n    return [nxt.get(n,-1) for n in nums1]`,
+   js:`function nextGreaterElement(nums1, nums2) {\n  const st=[], nxt={};\n  for (const n of nums2) {\n    while (st.length && st.at(-1)<n) nxt[st.pop()]=n;\n    st.push(n);\n  }\n  return nums1.map(n=>nxt[n]??-1);\n}`},
+  {id:38, name:"Remove All Adjacent Duplicates", diff:"easy", pattern:"stack", prompt:"Remove adjacent duplicates until none remain.",
+   insight:"Stack, pop if top matches current.", thinking:"Simple stack simulation.",
+   py:`def removeDuplicates(s):\n    st=[]\n    for c in s:\n        if st and st[-1]==c: st.pop()\n        else: st.append(c)\n    return ''.join(st)`,
+   js:`function removeDuplicates(s) {\n  const st=[];\n  for (const c of s) {\n    if (st.at(-1)===c) st.pop();\n    else st.push(c);\n  }\n  return st.join('');\n}`},
+  {id:39, name:"Asteroid Collision", diff:"medium", pattern:"stack", prompt:"Simulate asteroid collisions.",
+   insight:"Stack of right-moving asteroids.", thinking:"Collide only when directions oppose.",
+   py:`def asteroidCollision(asteroids):\n    st=[]\n    for a in asteroids:\n        while st and a<0<st[-1]:\n            if st[-1]<-a: st.pop(); continue\n            elif st[-1]==-a: st.pop()\n            break\n        else: st.append(a)\n    return st`,
+   js:`function asteroidCollision(asteroids) {\n  const st=[];\n  for (let a of asteroids) {\n    while (st.length && a<0 && st.at(-1)>0) {\n      if (st.at(-1)<-a) { st.pop(); continue; }\n      else if (st.at(-1)===-a) st.pop();\n      a=0; break;\n    }\n    if (a) st.push(a);\n  }\n  return st;\n}`},
+  {id:40, name:"Basic Calculator", diff:"hard", pattern:"stack", prompt:"Implement basic calculator with + - ( ).",
+   insight:"Stack of signs or results.", thinking:"Handle parentheses by stacking current result and sign.",
+   py:`def calculate(s):\n    st=[]; num=0; sign=1; res=0\n    for c in s:\n        if c.isdigit(): num=num*10+int(c)\n        elif c in '+-':\n            res+=sign*num; num=0; sign=1 if c=='+' else -1\n        elif c=='(':\n            st.append(res); st.append(sign); res=0; sign=1\n        elif c==')':\n            res+=sign*num; num=0\n            res*=st.pop(); res+=st.pop()\n    return res+sign*num`,
+   js:`function calculate(s) {\n  const st=[]; let num=0,sign=1,res=0;\n  for (const c of s) {\n    if (c>='0'&&c<='9') num=num*10+(c-'0');\n    else if (c==='+'||c==='-') { res+=sign*num; num=0; sign=c==='+'?1:-1; }\n    else if (c==='(') { st.push(res); st.push(sign); res=0; sign=1; }\n    else if (c===')') { res+=sign*num; num=0; res*=st.pop(); res+=st.pop(); }\n  }\n  return res+sign*num;\n}`},
+
+  // ===== LINKED LIST =====
+  {id:41, name:"Reverse Linked List", diff:"easy", pattern:"linked", prompt:"Reverse a singly linked list.",
+   insight:"Iterative pointer reversal.", thinking:"O(1) space vs recursive O(n).",
+   py:`def reverseList(head):\n    prev=None; curr=head\n    while curr:\n        nxt=curr.next; curr.next=prev; prev=curr; curr=nxt\n    return prev`,
+   js:`function reverseList(head) {\n  let prev=null, curr=head;\n  while (curr) {\n    const nxt=curr.next; curr.next=prev; prev=curr; curr=nxt;\n  }\n  return prev;\n}`},
+  {id:42, name:"Merge Two Sorted Lists", diff:"easy", pattern:"linked", prompt:"Merge two sorted linked lists.",
+   insight:"Dummy node + two pointers.", thinking:"Dummy simplifies head handling.",
+   py:`def mergeTwoLists(l1, l2):\n    dummy=ListNode(); curr=dummy\n    while l1 and l2:\n        if l1.val<l2.val: curr.next=l1; l1=l1.next\n        else: curr.next=l2; l2=l2.next\n        curr=curr.next\n    curr.next=l1 or l2\n    return dummy.next`,
+   js:`function mergeTwoLists(l1, l2) {\n  const dummy=new ListNode(); let curr=dummy;\n  while (l1 && l2) {\n    if (l1.val<l2.val) { curr.next=l1; l1=l1.next; }\n    else { curr.next=l2; l2=l2.next; }\n    curr=curr.next;\n  }\n  curr.next=l1||l2;\n  return dummy.next;\n}`},
+  {id:43, name:"Linked List Cycle", diff:"easy", pattern:"linked", prompt:"Detect if linked list has a cycle.",
+   insight:"Floyd’s tortoise and hare.", thinking:"If cycle, fast will catch slow.",
+   py:`def hasCycle(head):\n    slow=fast=head\n    while fast and fast.next:\n        slow=slow.next; fast=fast.next.next\n        if slow==fast: return True\n    return False`,
+   js:`function hasCycle(head) {\n  let slow=head, fast=head;\n  while (fast && fast.next) {\n    slow=slow.next; fast=fast.next.next;\n    if (slow===fast) return true;\n  }\n  return false;\n}`},
+  {id:44, name:"Reorder List", diff:"medium", pattern:"linked", prompt:"Reorder L0→Ln→L1→Ln-1…",
+   insight:"Find middle, reverse second half, merge.", thinking:"Three classic linked-list techniques.",
+   py:`def reorderList(head):\n    slow=fast=head\n    while fast and fast.next: slow=slow.next; fast=fast.next.next\n    prev=None; curr=slow\n    while curr: nxt=curr.next; curr.next=prev; prev=curr; curr=nxt\n    first, second=head, prev\n    while second.next:\n        tmp1,tmp2=first.next,second.next\n        first.next=second; second.next=tmp1\n        first,second=tmp1,tmp2`,
+   js:`function reorderList(head) {\n  let slow=head, fast=head;\n  while (fast && fast.next) { slow=slow.next; fast=fast.next.next; }\n  let prev=null, curr=slow;\n  while (curr) { const nxt=curr.next; curr.next=prev; prev=curr; curr=nxt; }\n  let first=head, second=prev;\n  while (second.next) {\n    const t1=first.next, t2=second.next;\n    first.next=second; second.next=t1;\n    first=t1; second=t2;\n  }\n}`},
+  {id:45, name:"Remove Nth Node From End", diff:"medium", pattern:"linked", prompt:"Remove the nth node from the end.",
+   insight:"Two pointers, gap of n.", thinking:"Dummy node handles removing head.",
+   py:`def removeNthFromEnd(head, n):\n    dummy=ListNode(0,head); slow=fast=dummy\n    for _ in range(n): fast=fast.next\n    while fast.next: slow=slow.next; fast=fast.next\n    slow.next=slow.next.next\n    return dummy.next`,
+   js:`function removeNthFromEnd(head, n) {\n  const dummy=new ListNode(0,head); let slow=dummy, fast=dummy;\n  for (let i=0;i<n;i++) fast=fast.next;\n  while (fast.next) { slow=slow.next; fast=fast.next; }\n  slow.next=slow.next.next;\n  return dummy.next;\n}`},
+  {id:46, name:"Copy List with Random Pointer", diff:"medium", pattern:"linked", prompt:"Deep copy list with random pointers.",
+   insight:"Interleave copies or use map.", thinking:"Map original → copy, then wire pointers.",
+   py:`def copyRandomList(head):\n    if not head: return None\n    old_to_new={}\n    curr=head\n    while curr:\n        old_to_new[curr]=Node(curr.val); curr=curr.next\n    curr=head\n    while curr:\n        old_to_new[curr].next=old_to_new.get(curr.next)\n        old_to_new[curr].random=old_to_new.get(curr.random)\n        curr=curr.next\n    return old_to_new[head]`,
+   js:`function copyRandomList(head) {\n  if (!head) return null;\n  const map=new Map();\n  let curr=head;\n  while (curr) { map.set(curr, new Node(curr.val)); curr=curr.next; }\n  curr=head;\n  while (curr) {\n    map.get(curr).next=map.get(curr.next)||null;\n    map.get(curr).random=map.get(curr.random)||null;\n    curr=curr.next;\n  }\n  return map.get(head);\n}`},
+  {id:47, name:"Add Two Numbers", diff:"medium", pattern:"linked", prompt:"Add two numbers represented as linked lists.",
+   insight:"Simulate addition with carry.", thinking:"Dummy node for result.",
+   py:`def addTwoNumbers(l1, l2):\n    dummy=ListNode(); curr=dummy; carry=0\n    while l1 or l2 or carry:\n        v=(l1.val if l1 else 0)+(l2.val if l2 else 0)+carry\n        carry=v//10\n        curr.next=ListNode(v%10); curr=curr.next\n        l1=l1.next if l1 else None; l2=l2.next if l2 else None\n    return dummy.next`,
+   js:`function addTwoNumbers(l1, l2) {\n  const dummy=new ListNode(); let curr=dummy, carry=0;\n  while (l1||l2||carry) {\n    const v=(l1?l1.val:0)+(l2?l2.val:0)+carry;\n    carry=Math.floor(v/10);\n    curr.next=new ListNode(v%10); curr=curr.next;\n    l1=l1?l1.next:null; l2=l2?l2.next:null;\n  }\n  return dummy.next;\n}`},
+  {id:48, name:"Find the Duplicate Number", diff:"medium", pattern:"linked", prompt:"Find the duplicate in array of n+1 integers.",
+   insight:"Floyd’s cycle detection on indices.", thinking:"Treat array as linked list.",
+   py:`def findDuplicate(nums):\n    slow=fast=nums[0]\n    while True:\n        slow=nums[slow]; fast=nums[nums[fast]]\n        if slow==fast: break\n    slow=nums[0]\n    while slow!=fast:\n        slow=nums[slow]; fast=nums[fast]\n    return slow`,
+   js:`function findDuplicate(nums) {\n  let slow=nums[0], fast=nums[0];\n  while (true) {\n    slow=nums[slow]; fast=nums[nums[fast]];\n    if (slow===fast) break;\n  }\n  slow=nums[0];\n  while (slow!==fast) { slow=nums[slow]; fast=nums[fast]; }\n  return slow;\n}`},
+  {id:49, name:"LRU Cache", diff:"medium", pattern:"linked", prompt:"Design LRU Cache.",
+   insight:"Hash map + doubly linked list.", thinking:"Map for O(1) access, list for order.",
+   py:`class LRUCache:\n    def __init__(self, capacity):\n        self.cap=capacity; self.cache={}\n        self.head=Node(0,0); self.tail=Node(0,0)\n        self.head.next=self.tail; self.tail.prev=self.head\n    # ... (standard doubly linked + map implementation)`,
+   js:`class LRUCache {\n  constructor(capacity) {\n    this.cap=capacity; this.map=new Map();\n  }\n  get(key) {\n    if (!this.map.has(key)) return -1;\n    const val=this.map.get(key);\n    this.map.delete(key); this.map.set(key,val);\n    return val;\n  }\n  put(key, value) {\n    if (this.map.has(key)) this.map.delete(key);\n    this.map.set(key,value);\n    if (this.map.size>this.cap) this.map.delete(this.map.keys().next().value);\n  }\n}`},
+  {id:50, name:"Merge k Sorted Lists", diff:"hard", pattern:"linked", prompt:"Merge k sorted linked lists.",
+   insight:"Min-heap of list heads.", thinking:"Always pop the smallest current node.",
+   py:`import heapq\ndef mergeKLists(lists):\n    heap=[]\n    for i,node in enumerate(lists):\n        if node: heapq.heappush(heap,(node.val,i,node))\n    dummy=ListNode(); curr=dummy\n    while heap:\n        val,i,node=heapq.heappop(heap)\n        curr.next=node; curr=curr.next\n        if node.next: heapq.heappush(heap,(node.next.val,i,node.next))\n    return dummy.next`,
+   js:`function mergeKLists(lists) {\n  // Use array as simple heap or sort all nodes\n  const nodes=[];\n  for (const list of lists) {\n    let curr=list;\n    while (curr) { nodes.push(curr); curr=curr.next; }\n  }\n  nodes.sort((a,b)=>a.val-b.val);\n  const dummy=new ListNode(); let curr=dummy;\n  for (const n of nodes) { curr.next=n; curr=curr.next; }\n  return dummy.next;\n}`},
+
+  // ===== TREES =====
+  {id:51, name:"Invert Binary Tree", diff:"easy", pattern:"trees", prompt:"Invert a binary tree.",
+   insight:"Swap children recursively.", thinking:"DFS or BFS both work.",
+   py:`def invertTree(root):\n    if not root: return None\n    root.left, root.right = invertTree(root.right), invertTree(root.left)\n    return root`,
+   js:`function invertTree(root) {\n  if (!root) return null;\n  [root.left, root.right] = [invertTree(root.right), invertTree(root.left)];\n  return root;\n}`},
+  {id:52, name:"Maximum Depth of Binary Tree", diff:"easy", pattern:"trees", prompt:"Return the maximum depth.",
+   insight:"1 + max of left and right depths.", thinking:"Classic recursive DFS.",
+   py:`def maxDepth(root):\n    if not root: return 0\n    return 1 + max(maxDepth(root.left), maxDepth(root.right))`,
+   js:`function maxDepth(root) {\n  if (!root) return 0;\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}`},
+  {id:53, name:"Diameter of Binary Tree", diff:"easy", pattern:"trees", prompt:"Length of longest path between any two nodes.",
+   insight:"Track max of left+right at each node.", thinking:"Diameter may not pass through root.",
+   py:`def diameterOfBinaryTree(root):\n    best=0\n    def depth(node):\n        nonlocal best\n        if not node: return 0\n        l,r=depth(node.left),depth(node.right)\n        best=max(best,l+r)\n        return 1+max(l,r)\n    depth(root)\n    return best`,
+   js:`function diameterOfBinaryTree(root) {\n  let best=0;\n  function depth(node) {\n    if (!node) return 0;\n    const l=depth(node.left), r=depth(node.right);\n    best=Math.max(best,l+r);\n    return 1+Math.max(l,r);\n  }\n  depth(root);\n  return best;\n}`},
+  {id:54, name:"Balanced Binary Tree", diff:"easy", pattern:"trees", prompt:"Check if tree is height-balanced.",
+   insight:"Return height or -1 if unbalanced.", thinking:"Early exit on imbalance.",
+   py:`def isBalanced(root):\n    def height(node):\n        if not node: return 0\n        l,r=height(node.left),height(node.right)\n        if l==-1 or r==-1 or abs(l-r)>1: return -1\n        return 1+max(l,r)\n    return height(root)!=-1`,
+   js:`function isBalanced(root) {\n  function height(node) {\n    if (!node) return 0;\n    const l=height(node.left), r=height(node.right);\n    if (l===-1||r===-1||Math.abs(l-r)>1) return -1;\n    return 1+Math.max(l,r);\n  }\n  return height(root)!==-1;\n}`},
+  {id:55, name:"Same Tree", diff:"easy", pattern:"trees", prompt:"Check if two trees are identical.",
+   insight:"Recurse on both sides.", thinking:"Both null or both equal and subtrees match.",
+   py:`def isSameTree(p, q):\n    if not p and not q: return True\n    if not p or not q or p.val!=q.val: return False\n    return isSameTree(p.left,q.left) and isSameTree(p.right,q.right)`,
+   js:`function isSameTree(p, q) {\n  if (!p && !q) return true;\n  if (!p || !q || p.val!==q.val) return false;\n  return isSameTree(p.left,q.left) && isSameTree(p.right,q.right);\n}`},
+  {id:56, name:"Subtree of Another Tree", diff:"easy", pattern:"trees", prompt:"Check if subRoot is a subtree of root.",
+   insight:"Check same tree at every node.", thinking:"DFS + isSameTree helper.",
+   py:`def isSubtree(root, subRoot):\n    if not root: return False\n    if isSame(root, subRoot): return True\n    return isSubtree(root.left, subRoot) or isSubtree(root.right, subRoot)\ndef isSame(a,b):\n    if not a and not b: return True\n    if not a or not b or a.val!=b.val: return False\n    return isSame(a.left,b.left) and isSame(a.right,b.right)`,
+   js:`function isSubtree(root, subRoot) {\n  if (!root) return false;\n  if (isSame(root, subRoot)) return true;\n  return isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);\n}\nfunction isSame(a,b) {\n  if (!a && !b) return true;\n  if (!a || !b || a.val!==b.val) return false;\n  return isSame(a.left,b.left) && isSame(a.right,b.right);\n}`},
+  {id:57, name:"Lowest Common Ancestor of BST", diff:"medium", pattern:"trees", prompt:"Find LCA in a BST.",
+   insight:"Use BST property to decide direction.", thinking:"If both smaller go left, both larger go right.",
+   py:`def lowestCommonAncestor(root, p, q):\n    while root:\n        if p.val<root.val and q.val<root.val: root=root.left\n        elif p.val>root.val and q.val>root.val: root=root.right\n        else: return root`,
+   js:`function lowestCommonAncestor(root, p, q) {\n  while (root) {\n    if (p.val<root.val && q.val<root.val) root=root.left;\n    else if (p.val>root.val && q.val>root.val) root=root.right;\n    else return root;\n  }\n}`},
+  {id:58, name:"Binary Tree Level Order Traversal", diff:"medium", pattern:"trees", prompt:"Return level-order traversal.",
+   insight:"BFS with queue.", thinking:"Process level by level.",
+   py:`from collections import deque\ndef levelOrder(root):\n    if not root: return []\n    q=deque([root]); res=[]\n    while q:\n        level=[]\n        for _ in range(len(q)):\n            node=q.popleft()\n            level.append(node.val)\n            if node.left: q.append(node.left)\n            if node.right: q.append(node.right)\n        res.append(level)\n    return res`,
+   js:`function levelOrder(root) {\n  if (!root) return [];\n  const q=[root], res=[];\n  while (q.length) {\n    const level=[]; const size=q.length;\n    for (let i=0;i<size;i++) {\n      const node=q.shift();\n      level.push(node.val);\n      if (node.left) q.push(node.left);\n      if (node.right) q.push(node.right);\n    }\n    res.push(level);\n  }\n  return res;\n}`},
+  {id:59, name:"Validate Binary Search Tree", diff:"medium", pattern:"trees", prompt:"Check if tree is a valid BST.",
+   insight:"Pass min/max bounds.", thinking:"Every node must be in (min, max).",
+   py:`def isValidBST(root):\n    def valid(node, lo, hi):\n        if not node: return True\n        if not (lo < node.val < hi): return False\n        return valid(node.left, lo, node.val) and valid(node.right, node.val, hi)\n    return valid(root, float('-inf'), float('inf'))`,
+   js:`function isValidBST(root) {\n  function valid(node, lo, hi) {\n    if (!node) return true;\n    if (node.val<=lo || node.val>=hi) return false;\n    return valid(node.left, lo, node.val) && valid(node.right, node.val, hi);\n  }\n  return valid(root, -Infinity, Infinity);\n}`},
+  {id:60, name:"Binary Tree Maximum Path Sum", diff:"hard", pattern:"trees", prompt:"Maximum path sum (any path).",
+   insight:"For each node, max path through it is left+right+val.", thinking:"Return max one-sided gain to parent.",
+   py:`def maxPathSum(root):\n    best=float('-inf')\n    def gain(node):\n        nonlocal best\n        if not node: return 0\n        left=max(gain(node.left),0)\n        right=max(gain(node.right),0)\n        best=max(best, left+right+node.val)\n        return node.val + max(left, right)\n    gain(root)\n    return best`,
+   js:`function maxPathSum(root) {\n  let best=-Infinity;\n  function gain(node) {\n    if (!node) return 0;\n    const left=Math.max(gain(node.left),0);\n    const right=Math.max(gain(node.right),0);\n    best=Math.max(best, left+right+node.val);\n    return node.val + Math.max(left, right);\n  }\n  gain(root);\n  return best;\n}`},
+
+  // ===== HEAP =====
+  {id:61, name:"Kth Largest Element", diff:"medium", pattern:"heap", prompt:"Find the kth largest element.",
+   insight:"Min-heap of size k.", thinking:"Keep only k largest.",
+   py:`import heapq\ndef findKthLargest(nums, k):\n    return heapq.nlargest(k, nums)[-1]`,
+   js:`function findKthLargest(nums, k) {\n  return nums.sort((a,b)=>b-a)[k-1];\n}`},
+  {id:62, name:"Last Stone Weight", diff:"easy", pattern:"heap", prompt:"Smash two heaviest stones until one or none left.",
+   insight:"Max-heap simulation.", thinking:"Python heap is min; negate values.",
+   py:`import heapq\ndef lastStoneWeight(stones):\n    stones=[-s for s in stones]\n    heapq.heapify(stones)\n    while len(stones)>1:\n        a=-heapq.heappop(stones); b=-heapq.heappop(stones)\n        if a!=b: heapq.heappush(stones, -(a-b))\n    return -stones[0] if stones else 0`,
+   js:`function lastStoneWeight(stones) {\n  stones.sort((a,b)=>b-a);\n  while (stones.length>1) {\n    const a=stones.shift(), b=stones.shift();\n    if (a!==b) stones.push(a-b);\n    stones.sort((a,b)=>b-a);\n  }\n  return stones[0]||0;\n}`},
+  {id:63, name:"K Closest Points to Origin", diff:"medium", pattern:"heap", prompt:"Return the k closest points to origin.",
+   insight:"Max-heap of size k by distance.", thinking:"Or sort, but heap is better for large n.",
+   py:`import heapq\ndef kClosest(points, k):\n    return heapq.nsmallest(k, points, key=lambda p: p[0]**2+p[1]**2)`,
+   js:`function kClosest(points, k) {\n  return points.sort((a,b)=>(a[0]**2+a[1]**2)-(b[0]**2+b[1]**2)).slice(0,k);\n}`},
+  {id:64, name:"Task Scheduler", diff:"medium", pattern:"heap", prompt:"Minimum intervals to finish all tasks with cooldown n.",
+   insight:"Max-heap of frequencies + cooldown queue.", thinking:"Always schedule the most frequent available task.",
+   py:`import heapq\nfrom collections import Counter, deque\ndef leastInterval(tasks, n):\n    count=Counter(tasks)\n    heap=[-c for c in count.values()]\n    heapq.heapify(heap)\n    time=0; q=deque()\n    while heap or q:\n        time+=1\n        if heap:\n            c=1+heapq.heappop(heap)\n            if c: q.append((c, time+n))\n        if q and q[0][1]==time:\n            heapq.heappush(heap, q.popleft()[0])\n    return time`,
+   js:`function leastInterval(tasks, n) {\n  const freq={}; tasks.forEach(t=>freq[t]=(freq[t]||0)+1);\n  const max=Math.max(...Object.values(freq));\n  let count=0;\n  for (const v of Object.values(freq)) if (v===max) count++;\n  return Math.max(tasks.length, (max-1)*(n+1)+count);\n}`},
+  {id:65, name:"Design Twitter", diff:"medium", pattern:"heap", prompt:"Design a simplified Twitter with timeline.",
+   insight:"Merge k sorted lists of tweets with heap.", thinking:"Each user has a tweet list; get news feed merges them.",
+   py:`import heapq\nclass Twitter:\n    def __init__(self):\n        self.time=0; self.tweets={}; self.follow={}\n    def postTweet(self, userId, tweetId):\n        self.tweets.setdefault(userId,[]).append((self.time, tweetId))\n        self.time-=1\n    def getNewsFeed(self, userId):\n        heap=[]\n        users=self.follow.get(userId,set())|{userId}\n        for u in users:\n            if u in self.tweets: heapq.heappush(heap, self.tweets[u][-1]+(u,len(self.tweets[u])-1))\n        res=[]\n        while heap and len(res)<10:\n            t,tid,u,i=heapq.heappop(heap)\n            res.append(tid)\n            if i: heapq.heappush(heap, self.tweets[u][i-1]+(u,i-1))\n        return res`,
+   js:`class Twitter {\n  constructor() { this.time=0; this.tweets=new Map(); this.follow=new Map(); }\n  postTweet(userId, tweetId) {\n    if (!this.tweets.has(userId)) this.tweets.set(userId,[]);\n    this.tweets.get(userId).push([this.time--, tweetId]);\n  }\n  getNewsFeed(userId) {\n    const users=new Set(this.follow.get(userId)||[]); users.add(userId);\n    const all=[];\n    for (const u of users) if (this.tweets.has(u)) all.push(...this.tweets.get(u));\n    return all.sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>x[1]);\n  }\n}`},
+  {id:66, name:"Find Median from Data Stream", diff:"hard", pattern:"heap", prompt:"Support adding numbers and finding median.",
+   insight:"Two heaps: max-heap for lower half, min-heap for upper.", thinking:"Balance sizes so median is accessible in O(1).",
+   py:`import heapq\nclass MedianFinder:\n    def __init__(self):\n        self.lo=[]; self.hi=[]  # lo is max-heap (negated)\n    def addNum(self, num):\n        heapq.heappush(self.lo, -num)\n        heapq.heappush(self.hi, -heapq.heappop(self.lo))\n        if len(self.hi)>len(self.lo):\n            heapq.heappush(self.lo, -heapq.heappop(self.hi))\n    def findMedian(self):\n        if len(self.lo)>len(self.hi): return -self.lo[0]\n        return (-self.lo[0]+self.hi[0])/2`,
+   js:`class MedianFinder {\n  constructor() { this.nums=[]; }\n  addNum(num) {\n    this.nums.push(num);\n    this.nums.sort((a,b)=>a-b);\n  }\n  findMedian() {\n    const n=this.nums.length;\n    return n%2 ? this.nums[n>>1] : (this.nums[n/2-1]+this.nums[n/2])/2;\n  }\n}`},
+  {id:67, name:"IPO", diff:"hard", pattern:"heap", prompt:"Maximize capital after at most k projects.",
+   insight:"Min-heap of capital, max-heap of profit among affordable.", thinking:"Greedy: always take highest profit you can afford.",
+   py:`import heapq\ndef findMaximizedCapital(k, w, profits, capital):\n    projects=sorted(zip(capital, profits))\n    i=0; heap=[]\n    for _ in range(k):\n        while i<len(projects) and projects[i][0]<=w:\n            heapq.heappush(heap, -projects[i][1]); i+=1\n        if not heap: break\n        w+=-heapq.heappop(heap)\n    return w`,
+   js:`function findMaximizedCapital(k, w, profits, capital) {\n  const projects=capital.map((c,i)=>[c,profits[i]]).sort((a,b)=>a[0]-b[0]);\n  const heap=[]; let i=0;\n  for (let j=0;j<k;j++) {\n    while (i<projects.length && projects[i][0]<=w) heap.push(projects[i++][1]);\n    if (!heap.length) break;\n    heap.sort((a,b)=>b-a);\n    w+=heap.shift();\n  }\n  return w;\n}`},
+  {id:68, name:"Reorganize String", diff:"medium", pattern:"heap", prompt:"Rearrange string so no two adjacent are the same.",
+   insight:"Max-heap by frequency, place most frequent first.", thinking:"Greedy placement with cooldown of 1.",
+   py:`import heapq\nfrom collections import Counter\ndef reorganizeString(s):\n    count=Counter(s)\n    heap=[(-c,ch) for ch,c in count.items()]\n    heapq.heapify(heap)\n    res=[]\n    while heap:\n        c,ch=heapq.heappop(heap)\n        if res and res[-1]==ch: return ''\n        res.append(ch)\n        if c+1: heapq.heappush(heap,(c+1,ch))\n    return ''.join(res) if len(res)==len(s) else ''`,
+   js:`function reorganizeString(s) {\n  const count={}; for (const c of s) count[c]=(count[c]||0)+1;\n  const max=Math.max(...Object.values(count));\n  if (max>(s.length+1)/2) return '';\n  const sorted=Object.entries(count).sort((a,b)=>b[1]-a[1]);\n  const res=Array(s.length);\n  let i=0;\n  for (const [ch,c] of sorted) {\n    for (let j=0;j<c;j++) {\n      res[i]=ch; i+=2;\n      if (i>=s.length) i=1;\n    }\n  }\n  return res.join('');\n}`},
+  {id:69, name:"Kth Smallest Element in a Sorted Matrix", diff:"medium", pattern:"heap", prompt:"Find kth smallest in row-and-column sorted matrix.",
+   insight:"Min-heap of size k or binary search on value.", thinking:"Heap approach is straightforward.",
+   py:`import heapq\ndef kthSmallest(matrix, k):\n    return heapq.nsmallest(k, (v for row in matrix for v in row))[-1]`,
+   js:`function kthSmallest(matrix, k) {\n  const flat=matrix.flat().sort((a,b)=>a-b);\n  return flat[k-1];\n}`},
+  {id:70, name:"Merge k Sorted Lists", diff:"hard", pattern:"heap", prompt:"Merge k sorted linked lists.",
+   insight:"Min-heap of current heads.", thinking:"Always extract the global minimum.",
+   py:`import heapq\ndef mergeKLists(lists):\n    heap=[]\n    for i,node in enumerate(lists):\n        if node: heapq.heappush(heap,(node.val,i,node))\n    dummy=ListNode(); curr=dummy\n    while heap:\n        _,i,node=heapq.heappop(heap)\n        curr.next=node; curr=curr.next\n        if node.next: heapq.heappush(heap,(node.next.val,i,node.next))\n    return dummy.next`,
+   js:`function mergeKLists(lists) {\n  const nodes=[];\n  for (const list of lists) {\n    let c=list; while(c){nodes.push(c); c=c.next;}\n  }\n  nodes.sort((a,b)=>a.val-b.val);\n  const dummy=new ListNode(); let curr=dummy;\n  for (const n of nodes){curr.next=n; curr=curr.next;}\n  return dummy.next;\n}`},
+
+  // ===== GRAPHS / MATRIX =====
+  {id:71, name:"Number of Islands", diff:"medium", pattern:"graphs", prompt:"Count islands in a grid.",
+   insight:"DFS/BFS flood fill.", thinking:"Mark visited as we go.",
+   py:`def numIslands(grid):\n    if not grid: return 0\n    rows,cols=len(grid),len(grid[0])\n    def dfs(r,c):\n        if not (0<=r<rows and 0<=c<cols) or grid[r][c]!='1': return\n        grid[r][c]='0'\n        for dr,dc in [(1,0),(-1,0),(0,1),(0,-1)]: dfs(r+dr,c+dc)\n    count=0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c]=='1': dfs(r,c); count+=1\n    return count`,
+   js:`function numIslands(grid) {\n  if (!grid.length) return 0;\n  const rows=grid.length, cols=grid[0].length;\n  function dfs(r,c) {\n    if (r<0||r>=rows||c<0||c>=cols||grid[r][c]!=='1') return;\n    grid[r][c]='0';\n    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>dfs(r+dr,c+dc));\n  }\n  let count=0;\n  for (let r=0;r<rows;r++) for (let c=0;c<cols;c++)\n    if (grid[r][c]==='1') { dfs(r,c); count++; }\n  return count;\n}`},
+  {id:72, name:"Clone Graph", diff:"medium", pattern:"graphs", prompt:"Deep copy an undirected graph.",
+   insight:"DFS/BFS + map of original to clone.", thinking:"Avoid cycles with visited map.",
+   py:`def cloneGraph(node):\n    if not node: return None\n    old_to_new={}\n    def dfs(n):\n        if n in old_to_new: return old_to_new[n]\n        copy=Node(n.val)\n        old_to_new[n]=copy\n        for nei in n.neighbors: copy.neighbors.append(dfs(nei))\n        return copy\n    return dfs(node)`,
+   js:`function cloneGraph(node) {\n  if (!node) return null;\n  const map=new Map();\n  function dfs(n) {\n    if (map.has(n)) return map.get(n);\n    const copy=new Node(n.val);\n    map.set(n,copy);\n    for (const nei of n.neighbors) copy.neighbors.push(dfs(nei));\n    return copy;\n  }\n  return dfs(node);\n}`},
+  {id:73, name:"Max Area of Island", diff:"medium", pattern:"graphs", prompt:"Return the maximum area of an island.",
+   insight:"DFS returning area.", thinking:"Same as islands but track size.",
+   py:`def maxAreaOfIsland(grid):\n    rows,cols=len(grid),len(grid[0])\n    def dfs(r,c):\n        if not (0<=r<rows and 0<=c<cols) or grid[r][c]!=1: return 0\n        grid[r][c]=0\n        return 1+dfs(r+1,c)+dfs(r-1,c)+dfs(r,c+1)+dfs(r,c-1)\n    return max((dfs(r,c) for r in range(rows) for c in range(cols)), default=0)`,
+   js:`function maxAreaOfIsland(grid) {\n  const rows=grid.length, cols=grid[0].length;\n  function dfs(r,c) {\n    if (r<0||r>=rows||c<0||c>=cols||grid[r][c]!==1) return 0;\n    grid[r][c]=0;\n    return 1+dfs(r+1,c)+dfs(r-1,c)+dfs(r,c+1)+dfs(r,c-1);\n  }\n  let best=0;\n  for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) best=Math.max(best,dfs(r,c));\n  return best;\n}`},
+  {id:74, name:"Pacific Atlantic Water Flow", diff:"medium", pattern:"graphs", prompt:"Cells that can flow to both oceans.",
+   insight:"DFS from ocean borders inward.", thinking:"Reverse the flow direction.",
+   py:`def pacificAtlantic(heights):\n    if not heights: return []\n    rows,cols=len(heights),len(heights[0])\n    pac=set(); atl=set()\n    def dfs(r,c,visited,prev):\n        if (r,c) in visited or not (0<=r<rows and 0<=c<cols) or heights[r][c]<prev: return\n        visited.add((r,c))\n        for dr,dc in [(1,0),(-1,0),(0,1),(0,-1)]: dfs(r+dr,c+dc,visited,heights[r][c])\n    for c in range(cols):\n        dfs(0,c,pac,heights[0][c]); dfs(rows-1,c,atl,heights[rows-1][c])\n    for r in range(rows):\n        dfs(r,0,pac,heights[r][0]); dfs(r,cols-1,atl,heights[r][cols-1])\n    return list(pac & atl)`,
+   js:`function pacificAtlantic(heights) {\n  if (!heights.length) return [];\n  const rows=heights.length, cols=heights[0].length;\n  const pac=Array.from({length:rows},()=>Array(cols).fill(false));\n  const atl=Array.from({length:rows},()=>Array(cols).fill(false));\n  function dfs(r,c,visited,prev) {\n    if (r<0||r>=rows||c<0||c>=cols||visited[r][c]||heights[r][c]<prev) return;\n    visited[r][c]=true;\n    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>dfs(r+dr,c+dc,visited,heights[r][c]));\n  }\n  for (let c=0;c<cols;c++) { dfs(0,c,pac,heights[0][c]); dfs(rows-1,c,atl,heights[rows-1][c]); }\n  for (let r=0;r<rows;r++) { dfs(r,0,pac,heights[r][0]); dfs(r,cols-1,atl,heights[r][cols-1]); }\n  const res=[];\n  for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) if (pac[r][c]&&atl[r][c]) res.push([r,c]);\n  return res;\n}`},
+  {id:75, name:"Surrounded Regions", diff:"medium", pattern:"graphs", prompt:"Capture all regions surrounded by X.",
+   insight:"DFS from border O’s, mark safe, then flip the rest.", thinking:"Don’t capture border-connected O’s.",
+   py:`def solve(board):\n    if not board: return\n    rows,cols=len(board),len(board[0])\n    def dfs(r,c):\n        if not (0<=r<rows and 0<=c<cols) or board[r][c]!='O': return\n        board[r][c]='T'\n        for dr,dc in [(1,0),(-1,0),(0,1),(0,-1)]: dfs(r+dr,c+dc)\n    for r in range(rows):\n        dfs(r,0); dfs(r,cols-1)\n    for c in range(cols):\n        dfs(0,c); dfs(rows-1,c)\n    for r in range(rows):\n        for c in range(cols):\n            if board[r][c]=='O': board[r][c]='X'\n            elif board[r][c]=='T': board[r][c]='O'`,
+   js:`function solve(board) {\n  if (!board.length) return;\n  const rows=board.length, cols=board[0].length;\n  function dfs(r,c) {\n    if (r<0||r>=rows||c<0||c>=cols||board[r][c]!=='O') return;\n    board[r][c]='T';\n    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>dfs(r+dr,c+dc));\n  }\n  for (let r=0;r<rows;r++) { dfs(r,0); dfs(r,cols-1); }\n  for (let c=0;c<cols;c++) { dfs(0,c); dfs(rows-1,c); }\n  for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) {\n    if (board[r][c]==='O') board[r][c]='X';\n    else if (board[r][c]==='T') board[r][c]='O';\n  }\n}`},
+  {id:76, name:"Rotting Oranges", diff:"medium", pattern:"graphs", prompt:"Minutes until all oranges rot.",
+   insight:"Multi-source BFS.", thinking:"Start from all rotten, spread level by level.",
+   py:`from collections import deque\ndef orangesRotting(grid):\n    rows,cols=len(grid),len(grid[0])\n    q=deque(); fresh=0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c]==2: q.append((r,c))\n            elif grid[r][c]==1: fresh+=1\n    minutes=0\n    while q and fresh:\n        for _ in range(len(q)):\n            r,c=q.popleft()\n            for dr,dc in [(1,0),(-1,0),(0,1),(0,-1)]:\n                nr,nc=r+dr,c+dc\n                if 0<=nr<rows and 0<=nc<cols and grid[nr][nc]==1:\n                    grid[nr][nc]=2; fresh-=1; q.append((nr,nc))\n        minutes+=1\n    return minutes if fresh==0 else -1`,
+   js:`function orangesRotting(grid) {\n  const rows=grid.length, cols=grid[0].length;\n  const q=[]; let fresh=0;\n  for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) {\n    if (grid[r][c]===2) q.push([r,c]);\n    else if (grid[r][c]===1) fresh++;\n  }\n  let minutes=0;\n  while (q.length && fresh) {\n    const size=q.length;\n    for (let i=0;i<size;i++) {\n      const [r,c]=q.shift();\n      for (const [dr,dc] of [[1,0],[-1,0],[0,1],[0,-1]]) {\n        const nr=r+dr, nc=c+dc;\n        if (nr>=0&&nr<rows&&nc>=0&&nc<cols&&grid[nr][nc]===1) {\n          grid[nr][nc]=2; fresh--; q.push([nr,nc]);\n        }\n      }\n    }\n    minutes++;\n  }\n  return fresh===0 ? minutes : -1;\n}`},
+  {id:77, name:"Course Schedule", diff:"medium", pattern:"graphs", prompt:"Can you finish all courses given prerequisites?",
+   insight:"Cycle detection via topological sort / DFS.", thinking:"If cycle exists, impossible.",
+   py:`def canFinish(numCourses, prerequisites):\n    graph=[[] for _ in range(numCourses)]\n    for a,b in prerequisites: graph[b].append(a)\n    state=[0]*numCourses  # 0=unvisited, 1=visiting, 2=done\n    def hasCycle(node):\n        if state[node]==1: return True\n        if state[node]==2: return False\n        state[node]=1\n        for nei in graph[node]:\n            if hasCycle(nei): return True\n        state[node]=2\n        return False\n    return not any(hasCycle(i) for i in range(numCourses))`,
+   js:`function canFinish(numCourses, prerequisites) {\n  const graph=Array.from({length:numCourses},()=>[]);\n  for (const [a,b] of prerequisites) graph[b].push(a);\n  const state=Array(numCourses).fill(0);\n  function hasCycle(node) {\n    if (state[node]===1) return true;\n    if (state[node]===2) return false;\n    state[node]=1;\n    for (const nei of graph[node]) if (hasCycle(nei)) return true;\n    state[node]=2;\n    return false;\n  }\n  for (let i=0;i<numCourses;i++) if (hasCycle(i)) return false;\n  return true;\n}`},
+  {id:78, name:"Course Schedule II", diff:"medium", pattern:"graphs", prompt:"Return order to finish all courses.",
+   insight:"Topological sort.", thinking:"DFS post-order or Kahn’s algorithm.",
+   py:`def findOrder(numCourses, prerequisites):\n    graph=[[] for _ in range(numCourses)]\n    for a,b in prerequisites: graph[b].append(a)\n    state=[0]*numCourses; order=[]\n    def dfs(node):\n        if state[node]==1: return False\n        if state[node]==2: return True\n        state[node]=1\n        for nei in graph[node]:\n            if not dfs(nei): return False\n        state[node]=2; order.append(node)\n        return True\n    for i in range(numCourses):\n        if not dfs(i): return []\n    return order[::-1]`,
+   js:`function findOrder(numCourses, prerequisites) {\n  const graph=Array.from({length:numCourses},()=>[]);\n  for (const [a,b] of prerequisites) graph[b].push(a);\n  const state=Array(numCourses).fill(0), order=[];\n  function dfs(node) {\n    if (state[node]===1) return false;\n    if (state[node]===2) return true;\n    state[node]=1;\n    for (const nei of graph[node]) if (!dfs(nei)) return false;\n    state[node]=2; order.push(node);\n    return true;\n  }\n  for (let i=0;i<numCourses;i++) if (!dfs(i)) return [];\n  return order.reverse();\n}`},
+  {id:79, name:"Word Ladder", diff:"hard", pattern:"graphs", prompt:"Shortest transformation sequence from beginWord to endWord.",
+   insight:"BFS on word graph.", thinking:"Each edge is one letter change.",
+   py:`from collections import deque\ndef ladderLength(beginWord, endWord, wordList):\n    wordSet=set(wordList)\n    if endWord not in wordSet: return 0\n    q=deque([(beginWord,1)])\n    while q:\n        word,steps=q.popleft()\n        if word==endWord: return steps\n        for i in range(len(word)):\n            for c in 'abcdefghijklmnopqrstuvwxyz':\n                nxt=word[:i]+c+word[i+1:]\n                if nxt in wordSet:\n                    wordSet.remove(nxt); q.append((nxt,steps+1))\n    return 0`,
+   js:`function ladderLength(beginWord, endWord, wordList) {\n  const wordSet=new Set(wordList);\n  if (!wordSet.has(endWord)) return 0;\n  const q=[[beginWord,1]];\n  while (q.length) {\n    const [word,steps]=q.shift();\n    if (word===endWord) return steps;\n    for (let i=0;i<word.length;i++) {\n      for (let c=97;c<=122;c++) {\n        const nxt=word.slice(0,i)+String.fromCharCode(c)+word.slice(i+1);\n        if (wordSet.has(nxt)) { wordSet.delete(nxt); q.push([nxt,steps+1]); }\n      }\n    }\n  }\n  return 0;\n}`},
+  {id:80, name:"Alien Dictionary", diff:"hard", pattern:"graphs", prompt:"Derive order of letters from sorted alien words.",
+   insight:"Build graph of letter precedence + topological sort.", thinking:"Compare consecutive words for edges.",
+   py:`from collections import defaultdict, deque\ndef alienOrder(words):\n    graph=defaultdict(set); indegree={c:0 for word in words for c in word}\n    for i in range(len(words)-1):\n        w1,w2=words[i],words[i+1]\n        if len(w1)>len(w2) and w1.startswith(w2): return ''\n        for a,b in zip(w1,w2):\n            if a!=b:\n                if b not in graph[a]: indegree[b]+=1\n                graph[a].add(b); break\n    q=deque([c for c in indegree if indegree[c]==0])\n    order=[]\n    while q:\n        c=q.popleft(); order.append(c)\n        for nei in graph[c]:\n            indegree[nei]-=1\n            if indegree[nei]==0: q.append(nei)\n    return ''.join(order) if len(order)==len(indegree) else ''`,
+   js:`function alienOrder(words) {\n  const graph=new Map(), indegree=new Map();\n  for (const w of words) for (const c of w) if (!indegree.has(c)) indegree.set(c,0);\n  for (let i=0;i<words.length-1;i++) {\n    const w1=words[i], w2=words[i+1];\n    if (w1.length>w2.length && w1.startsWith(w2)) return '';\n    for (let j=0;j<Math.min(w1.length,w2.length);j++) {\n      if (w1[j]!==w2[j]) {\n        if (!graph.has(w1[j])) graph.set(w1[j],new Set());\n        if (!graph.get(w1[j]).has(w2[j])) {\n          graph.get(w1[j]).add(w2[j]);\n          indegree.set(w2[j], indegree.get(w2[j])+1);\n        }\n        break;\n      }\n    }\n  }\n  const q=[...indegree.keys()].filter(c=>indegree.get(c)===0);\n  const order=[];\n  while (q.length) {\n    const c=q.shift(); order.push(c);\n    for (const nei of graph.get(c)||[]) {\n      indegree.set(nei, indegree.get(nei)-1);\n      if (indegree.get(nei)===0) q.push(nei);\n    }\n  }\n  return order.length===indegree.size ? order.join('') : '';\n}`},
+
+  // ===== DYNAMIC PROGRAMMING =====
+  {id:81, name:"Climbing Stairs", diff:"easy", pattern:"dp", prompt:"Number of ways to climb n stairs taking 1 or 2 steps.",
+   insight:"Fibonacci.", thinking:"dp[i] = dp[i-1] + dp[i-2].",
+   py:`def climbStairs(n):\n    a,b=1,1\n    for _ in range(n-1): a,b=b,a+b\n    return b`,
+   js:`function climbStairs(n) {\n  let a=1,b=1;\n  for (let i=0;i<n-1;i++) [a,b]=[b,a+b];\n  return b;\n}`},
+  {id:82, name:"House Robber", diff:"medium", pattern:"dp", prompt:"Max money without robbing adjacent houses.",
+   insight:"dp[i] = max(dp[i-1], dp[i-2]+nums[i]).", thinking:"At each house, rob or skip.",
+   py:`def rob(nums):\n    prev2=prev1=0\n    for n in nums:\n        prev2,prev1=prev1, max(prev1, prev2+n)\n    return prev1`,
+   js:`function rob(nums) {\n  let prev2=0, prev1=0;\n  for (const n of nums) [prev2,prev1]=[prev1, Math.max(prev1, prev2+n)];\n  return prev1;\n}`},
+  {id:83, name:"House Robber II", diff:"medium", pattern:"dp", prompt:"Houses in a circle.",
+   insight:"Run house robber twice: exclude first or exclude last.", thinking:"Circular constraint.",
+   py:`def rob(nums):\n    if len(nums)==1: return nums[0]\n    def helper(start,end):\n        prev2=prev1=0\n        for i in range(start,end):\n            prev2,prev1=prev1, max(prev1, prev2+nums[i])\n        return prev1\n    return max(helper(0,len(nums)-1), helper(1,len(nums)))`,
+   js:`function rob(nums) {\n  if (nums.length===1) return nums[0];\n  function helper(start,end) {\n    let prev2=0,prev1=0;\n    for (let i=start;i<end;i++) [prev2,prev1]=[prev1, Math.max(prev1, prev2+nums[i])];\n    return prev1;\n  }\n  return Math.max(helper(0,nums.length-1), helper(1,nums.length));\n}`},
+  {id:84, name:"Longest Palindromic Substring", diff:"medium", pattern:"dp", prompt:"Return the longest palindromic substring.",
+   insight:"Expand around centers.", thinking:"O(n²) is acceptable; DP table also works.",
+   py:`def longestPalindrome(s):\n    def expand(l,r):\n        while l>=0 and r<len(s) and s[l]==s[r]: l-=1; r+=1\n        return s[l+1:r]\n    best=''\n    for i in range(len(s)):\n        best=max(best, expand(i,i), expand(i,i+1), key=len)\n    return best`,
+   js:`function longestPalindrome(s) {\n  function expand(l,r) {\n    while (l>=0 && r<s.length && s[l]===s[r]) { l--; r++; }\n    return s.slice(l+1,r);\n  }\n  let best='';\n  for (let i=0;i<s.length;i++) {\n    const odd=expand(i,i), even=expand(i,i+1);\n    if (odd.length>best.length) best=odd;\n    if (even.length>best.length) best=even;\n  }\n  return best;\n}`},
+  {id:85, name:"Palindromic Substrings", diff:"medium", pattern:"dp", prompt:"Count palindromic substrings.",
+   insight:"Expand around every center.", thinking:"Each expansion counts one palindrome.",
+   py:`def countSubstrings(s):\n    def expand(l,r):\n        count=0\n        while l>=0 and r<len(s) and s[l]==s[r]:\n            count+=1; l-=1; r+=1\n        return count\n    return sum(expand(i,i)+expand(i,i+1) for i in range(len(s)))`,
+   js:`function countSubstrings(s) {\n  function expand(l,r) {\n    let count=0;\n    while (l>=0 && r<s.length && s[l]===s[r]) { count++; l--; r++; }\n    return count;\n  }\n  let total=0;\n  for (let i=0;i<s.length;i++) total+=expand(i,i)+expand(i,i+1);\n  return total;\n}`},
+  {id:86, name:"Decode Ways", diff:"medium", pattern:"dp", prompt:"Number of ways to decode a digit string.",
+   insight:"dp[i] = ways ending at i.", thinking:"Single digit or two-digit if valid.",
+   py:`def numDecodings(s):\n    if not s or s[0]=='0': return 0\n    dp=[0]*(len(s)+1); dp[0]=dp[1]=1\n    for i in range(2,len(s)+1):\n        if s[i-1]!='0': dp[i]+=dp[i-1]\n        if 10<=int(s[i-2:i])<=26: dp[i]+=dp[i-2]\n    return dp[-1]`,
+   js:`function numDecodings(s) {\n  if (!s || s[0]==='0') return 0;\n  const dp=Array(s.length+1).fill(0); dp[0]=dp[1]=1;\n  for (let i=2;i<=s.length;i++) {\n    if (s[i-1]!=='0') dp[i]+=dp[i-1];\n    const two=+s.slice(i-2,i);\n    if (two>=10 && two<=26) dp[i]+=dp[i-2];\n  }\n  return dp[s.length];\n}`},
+  {id:87, name:"Coin Change", diff:"medium", pattern:"dp", prompt:"Fewest coins to make amount.",
+   insight:"Unbounded knapsack style DP.", thinking:"dp[a] = min coins for amount a.",
+   py:`def coinChange(coins, amount):\n    dp=[float('inf')]*(amount+1); dp[0]=0\n    for a in range(1,amount+1):\n        for c in coins:\n            if a>=c: dp[a]=min(dp[a], dp[a-c]+1)\n    return dp[amount] if dp[amount]!=float('inf') else -1`,
+   js:`function coinChange(coins, amount) {\n  const dp=Array(amount+1).fill(Infinity); dp[0]=0;\n  for (let a=1;a<=amount;a++)\n    for (const c of coins)\n      if (a>=c) dp[a]=Math.min(dp[a], dp[a-c]+1);\n  return dp[amount]===Infinity ? -1 : dp[amount];\n}`},
+  {id:88, name:"Maximum Product Subarray", diff:"medium", pattern:"dp", prompt:"Contiguous subarray with largest product.",
+   insight:"Track max and min (negatives).", thinking:"A negative can become max when multiplied by another negative.",
+   py:`def maxProduct(nums):\n    res=mx=mn=nums[0]\n    for n in nums[1:]:\n        candidates=(n, mx*n, mn*n)\n        mx,mn=max(candidates), min(candidates)\n        res=max(res,mx)\n    return res`,
+   js:`function maxProduct(nums) {\n  let res=nums[0], mx=nums[0], mn=nums[0];\n  for (let i=1;i<nums.length;i++) {\n    const n=nums[i];\n    const cands=[n, mx*n, mn*n];\n    mx=Math.max(...cands); mn=Math.min(...cands);\n    res=Math.max(res,mx);\n  }\n  return res;\n}`},
+  {id:89, name:"Word Break", diff:"medium", pattern:"dp", prompt:"Can string be segmented into dictionary words?",
+   insight:"dp[i] true if s[:i] can be segmented.", thinking:"Check all previous true positions.",
+   py:`def wordBreak(s, wordDict):\n    words=set(wordDict)\n    dp=[False]*(len(s)+1); dp[0]=True\n    for i in range(1,len(s)+1):\n        for j in range(i):\n            if dp[j] and s[j:i] in words:\n                dp[i]=True; break\n    return dp[-1]`,
+   js:`function wordBreak(s, wordDict) {\n  const words=new Set(wordDict);\n  const dp=Array(s.length+1).fill(false); dp[0]=true;\n  for (let i=1;i<=s.length;i++)\n    for (let j=0;j<i;j++)\n      if (dp[j] && words.has(s.slice(j,i))) { dp[i]=true; break; }\n  return dp[s.length];\n}`},
+  {id:90, name:"Longest Increasing Subsequence", diff:"medium", pattern:"dp", prompt:"Length of longest increasing subsequence.",
+   insight:"Patience sorting / binary search O(n log n) or DP O(n²).", thinking:"DP is simpler to write.",
+   py:`def lengthOfLIS(nums):\n    dp=[1]*len(nums)\n    for i in range(len(nums)):\n        for j in range(i):\n            if nums[j]<nums[i]: dp[i]=max(dp[i], dp[j]+1)\n    return max(dp)`,
+   js:`function lengthOfLIS(nums) {\n  const dp=Array(nums.length).fill(1);\n  for (let i=0;i<nums.length;i++)\n    for (let j=0;j<i;j++)\n      if (nums[j]<nums[i]) dp[i]=Math.max(dp[i], dp[j]+1);\n  return Math.max(...dp);\n}`},
+
+  // ===== BINARY SEARCH =====
+  {id:91, name:"Binary Search", diff:"easy", pattern:"binary", prompt:"Classic binary search.",
+   insight:"Halve the search space.", thinking:"Maintain lo/hi invariants.",
+   py:`def search(nums, target):\n    lo,hi=0,len(nums)-1\n    while lo<=hi:\n        mid=(lo+hi)//2\n        if nums[mid]==target: return mid\n        elif nums[mid]<target: lo=mid+1\n        else: hi=mid-1\n    return -1`,
+   js:`function search(nums, target) {\n  let lo=0, hi=nums.length-1;\n  while (lo<=hi) {\n    const mid=(lo+hi)>>1;\n    if (nums[mid]===target) return mid;\n    else if (nums[mid]<target) lo=mid+1;\n    else hi=mid-1;\n  }\n  return -1;\n}`},
+  {id:92, name:"Search in Rotated Sorted Array", diff:"medium", pattern:"binary", prompt:"Search in rotated sorted array.",
+   insight:"One half is always sorted.", thinking:"Decide which half to discard.",
+   py:`def search(nums, target):\n    lo,hi=0,len(nums)-1\n    while lo<=hi:\n        mid=(lo+hi)//2\n        if nums[mid]==target: return mid\n        if nums[lo]<=nums[mid]:\n            if nums[lo]<=target<nums[mid]: hi=mid-1\n            else: lo=mid+1\n        else:\n            if nums[mid]<target<=nums[hi]: lo=mid+1\n            else: hi=mid-1\n    return -1`,
+   js:`function search(nums, target) {\n  let lo=0, hi=nums.length-1;\n  while (lo<=hi) {\n    const mid=(lo+hi)>>1;\n    if (nums[mid]===target) return mid;\n    if (nums[lo]<=nums[mid]) {\n      if (nums[lo]<=target && target<nums[mid]) hi=mid-1;\n      else lo=mid+1;\n    } else {\n      if (nums[mid]<target && target<=nums[hi]) lo=mid+1;\n      else hi=mid-1;\n    }\n  }\n  return -1;\n}`},
+  {id:93, name:"Find Minimum in Rotated Sorted Array", diff:"medium", pattern:"binary", prompt:"Find min in rotated sorted array.",
+   insight:"Compare mid with right.", thinking:"If mid > right, min is in right half.",
+   py:`def findMin(nums):\n    lo,hi=0,len(nums)-1\n    while lo<hi:\n        mid=(lo+hi)//2\n        if nums[mid]>nums[hi]: lo=mid+1\n        else: hi=mid\n    return nums[lo]`,
+   js:`function findMin(nums) {\n  let lo=0, hi=nums.length-1;\n  while (lo<hi) {\n    const mid=(lo+hi)>>1;\n    if (nums[mid]>nums[hi]) lo=mid+1;\n    else hi=mid;\n  }\n  return nums[lo];\n}`},
+  {id:94, name:"Search a 2D Matrix", diff:"medium", pattern:"binary", prompt:"Search in row-sorted, column-sorted matrix.",
+   insight:"Treat as 1D sorted array.", thinking:"Binary search on flattened index.",
+   py:`def searchMatrix(matrix, target):\n    if not matrix: return False\n    rows,cols=len(matrix),len(matrix[0])\n    lo,hi=0,rows*cols-1\n    while lo<=hi:\n        mid=(lo+hi)//2\n        val=matrix[mid//cols][mid%cols]\n        if val==target: return True\n        elif val<target: lo=mid+1\n        else: hi=mid-1\n    return False`,
+   js:`function searchMatrix(matrix, target) {\n  if (!matrix.length) return false;\n  const rows=matrix.length, cols=matrix[0].length;\n  let lo=0, hi=rows*cols-1;\n  while (lo<=hi) {\n    const mid=(lo+hi)>>1;\n    const val=matrix[Math.floor(mid/cols)][mid%cols];\n    if (val===target) return true;\n    else if (val<target) lo=mid+1;\n    else hi=mid-1;\n  }\n  return false;\n}`},
+  {id:95, name:"Koko Eating Bananas", diff:"medium", pattern:"binary", prompt:"Minimum eating speed to finish in h hours.",
+   insight:"Binary search on the answer (speed).", thinking:"Check if a speed is feasible.",
+   py:`def minEatingSpeed(piles, h):\n    lo,hi=1,max(piles)\n    while lo<hi:\n        mid=(lo+hi)//2\n        hours=sum((p+mid-1)//mid for p in piles)\n        if hours<=h: hi=mid\n        else: lo=mid+1\n    return lo`,
+   js:`function minEatingSpeed(piles, h) {\n  let lo=1, hi=Math.max(...piles);\n  while (lo<hi) {\n    const mid=(lo+hi)>>1;\n    const hours=piles.reduce((a,p)=>a+Math.ceil(p/mid),0);\n    if (hours<=h) hi=mid;\n    else lo=mid+1;\n  }\n  return lo;\n}`},
+  {id:96, name:"Find Peak Element", diff:"medium", pattern:"binary", prompt:"Find a peak element.",
+   insight:"Binary search toward the higher neighbor.", thinking:"A peak must exist.",
+   py:`def findPeakElement(nums):\n    lo,hi=0,len(nums)-1\n    while lo<hi:\n        mid=(lo+hi)//2\n        if nums[mid]<nums[mid+1]: lo=mid+1\n        else: hi=mid\n    return lo`,
+   js:`function findPeakElement(nums) {\n  let lo=0, hi=nums.length-1;\n  while (lo<hi) {\n    const mid=(lo+hi)>>1;\n    if (nums[mid]<nums[mid+1]) lo=mid+1;\n    else hi=mid;\n  }\n  return lo;\n}`},
+  {id:97, name:"Median of Two Sorted Arrays", diff:"hard", pattern:"binary", prompt:"Find median of two sorted arrays.",
+   insight:"Binary search on the smaller array’s partition.", thinking:"Ensure left half ≤ right half.",
+   py:`def findMedianSortedArrays(nums1, nums2):\n    if len(nums1)>len(nums2): return findMedianSortedArrays(nums2, nums1)\n    m,n=len(nums1),len(nums2)\n    lo,hi=0,m\n    while lo<=hi:\n        i=(lo+hi)//2; j=(m+n+1)//2 - i\n        maxLeft1=float('-inf') if i==0 else nums1[i-1]\n        minRight1=float('inf') if i==m else nums1[i]\n        maxLeft2=float('-inf') if j==0 else nums2[j-1]\n        minRight2=float('inf') if j==n else nums2[j]\n        if maxLeft1<=minRight2 and maxLeft2<=minRight1:\n            if (m+n)%2: return max(maxLeft1, maxLeft2)\n            return (max(maxLeft1,maxLeft2)+min(minRight1,minRight2))/2\n        elif maxLeft1>minRight2: hi=i-1\n        else: lo=i+1`,
+   js:`function findMedianSortedArrays(nums1, nums2) {\n  if (nums1.length>nums2.length) return findMedianSortedArrays(nums2, nums1);\n  const m=nums1.length, n=nums2.length;\n  let lo=0, hi=m;\n  while (lo<=hi) {\n    const i=(lo+hi)>>1, j=((m+n+1)>>1)-i;\n    const maxL1=i===0?-Infinity:nums1[i-1];\n    const minR1=i===m?Infinity:nums1[i];\n    const maxL2=j===0?-Infinity:nums2[j-1];\n    const minR2=j===n?Infinity:nums2[j];\n    if (maxL1<=minR2 && maxL2<=minR1) {\n      if ((m+n)%2) return Math.max(maxL1,maxL2);\n      return (Math.max(maxL1,maxL2)+Math.min(minR1,minR2))/2;\n    } else if (maxL1>minR2) hi=i-1;\n    else lo=i+1;\n  }\n}`},
+  {id:98, name:"Split Array Largest Sum", diff:"hard", pattern:"binary", prompt:"Minimize the largest sum when splitting into m subarrays.",
+   insight:"Binary search on the max sum.", thinking:"Check if a candidate max is feasible.",
+   py:`def splitArray(nums, m):\n    def can(maxSum):\n        count=1; curr=0\n        for n in nums:\n            if curr+n>maxSum: count+=1; curr=n\n            else: curr+=n\n        return count<=m\n    lo,hi=max(nums), sum(nums)\n    while lo<hi:\n        mid=(lo+hi)//2\n        if can(mid): hi=mid\n        else: lo=mid+1\n    return lo`,
+   js:`function splitArray(nums, m) {\n  function can(maxSum) {\n    let count=1, curr=0;\n    for (const n of nums) {\n      if (curr+n>maxSum) { count++; curr=n; }\n      else curr+=n;\n    }\n    return count<=m;\n  }\n  let lo=Math.max(...nums), hi=nums.reduce((a,b)=>a+b,0);\n  while (lo<hi) {\n    const mid=(lo+hi)>>1;\n    if (can(mid)) hi=mid;\n    else lo=mid+1;\n  }\n  return lo;\n}`},
+  {id:99, name:"Capacity To Ship Packages Within D Days", diff:"medium", pattern:"binary", prompt:"Minimum capacity to ship all packages in D days.",
+   insight:"Binary search on capacity.", thinking:"Feasibility check for a given capacity.",
+   py:`def shipWithinDays(weights, days):\n    def can(cap):\n        d=1; curr=0\n        for w in weights:\n            if curr+w>cap: d+=1; curr=w\n            else: curr+=w\n        return d<=days\n    lo,hi=max(weights), sum(weights)\n    while lo<hi:\n        mid=(lo+hi)//2\n        if can(mid): hi=mid\n        else: lo=mid+1\n    return lo`,
+   js:`function shipWithinDays(weights, days) {\n  function can(cap) {\n    let d=1, curr=0;\n    for (const w of weights) {\n      if (curr+w>cap) { d++; curr=w; }\n      else curr+=w;\n    }\n    return d<=days;\n  }\n  let lo=Math.max(...weights), hi=weights.reduce((a,b)=>a+b,0);\n  while (lo<hi) {\n    const mid=(lo+hi)>>1;\n    if (can(mid)) hi=mid;\n    else lo=mid+1;\n  }\n  return lo;\n}`},
+  {id:100, name:"Time Based Key-Value Store", diff:"medium", pattern:"binary", prompt:"Design a time-based key-value store.",
+   insight:"Map of key → sorted list of (timestamp, value), binary search.", thinking:"bisect for the latest timestamp ≤ query.",
+   py:`from collections import defaultdict\nimport bisect\nclass TimeMap:\n    def __init__(self):\n        self.store=defaultdict(list)\n    def set(self, key, value, timestamp):\n        self.store[key].append((timestamp, value))\n    def get(self, key, timestamp):\n        arr=self.store[key]\n        i=bisect.bisect_right(arr, (timestamp, chr(127))) - 1\n        return arr[i][1] if i>=0 else ''`,
+   js:`class TimeMap {\n  constructor() { this.store=new Map(); }\n  set(key, value, timestamp) {\n    if (!this.store.has(key)) this.store.set(key,[]);\n    this.store.get(key).push([timestamp, value]);\n  }\n  get(key, timestamp) {\n    const arr=this.store.get(key)||[];\n    let lo=0, hi=arr.length-1, res='';\n    while (lo<=hi) {\n      const mid=(lo+hi)>>1;\n      if (arr[mid][0]<=timestamp) { res=arr[mid][1]; lo=mid+1; }\n      else hi=mid-1;\n    }\n    return res;\n  }\n}`},
+
+  // ===== BACKTRACKING =====
+  {id:101, name:"Subsets", diff:"medium", pattern:"backtracking", prompt:"Return all possible subsets.",
+   insight:"Include or exclude each element.", thinking:"Classic backtracking tree.",
+   py:`def subsets(nums):\n    res=[]\n    def bt(start, path):\n        res.append(path[:])\n        for i in range(start, len(nums)):\n            path.append(nums[i]); bt(i+1, path); path.pop()\n    bt(0, [])\n    return res`,
+   js:`function subsets(nums) {\n  const res=[];\n  function bt(start, path) {\n    res.push([...path]);\n    for (let i=start;i<nums.length;i++) {\n      path.push(nums[i]); bt(i+1, path); path.pop();\n    }\n  }\n  bt(0, []);\n  return res;\n}`},
+  {id:102, name:"Combination Sum", diff:"medium", pattern:"backtracking", prompt:"Find combinations that sum to target (reuse allowed).",
+   insight:"Backtrack with reuse by not advancing start.", thinking:"Prune when sum exceeds.",
+   py:`def combinationSum(candidates, target):\n    res=[]\n    def bt(start, path, remain):\n        if remain==0: res.append(path[:]); return\n        for i in range(start, len(candidates)):\n            if candidates[i]>remain: continue\n            path.append(candidates[i])\n            bt(i, path, remain-candidates[i])\n            path.pop()\n    bt(0, [], target)\n    return res`,
+   js:`function combinationSum(candidates, target) {\n  const res=[];\n  function bt(start, path, remain) {\n    if (remain===0) { res.push([...path]); return; }\n    for (let i=start;i<candidates.length;i++) {\n      if (candidates[i]>remain) continue;\n      path.push(candidates[i]);\n      bt(i, path, remain-candidates[i]);\n      path.pop();\n    }\n  }\n  bt(0, [], target);\n  return res;\n}`},
+  {id:103, name:"Permutations", diff:"medium", pattern:"backtracking", prompt:"Return all permutations.",
+   insight:"Swap or use used array.", thinking:"Generate all orderings.",
+   py:`def permute(nums):\n    res=[]\n    def bt(path, used):\n        if len(path)==len(nums): res.append(path[:]); return\n        for i in range(len(nums)):\n            if used[i]: continue\n            used[i]=True; path.append(nums[i])\n            bt(path, used)\n            path.pop(); used[i]=False\n    bt([], [False]*len(nums))\n    return res`,
+   js:`function permute(nums) {\n  const res=[];\n  function bt(path, used) {\n    if (path.length===nums.length) { res.push([...path]); return; }\n    for (let i=0;i<nums.length;i++) {\n      if (used[i]) continue;\n      used[i]=true; path.push(nums[i]);\n      bt(path, used);\n      path.pop(); used[i]=false;\n    }\n  }\n  bt([], Array(nums.length).fill(false));\n  return res;\n}`},
+  {id:104, name:"Word Search", diff:"medium", pattern:"backtracking", prompt:"Does the word exist in the board?",
+   insight:"DFS + backtrack on the grid.", thinking:"Mark visited, explore 4 directions, unmark.",
+   py:`def exist(board, word):\n    rows,cols=len(board),len(board[0])\n    def dfs(r,c,i):\n        if i==len(word): return True\n        if not (0<=r<rows and 0<=c<cols) or board[r][c]!=word[i]: return False\n        tmp=board[r][c]; board[r][c]='#'\n        found=any(dfs(r+dr,c+dc,i+1) for dr,dc in [(1,0),(-1,0),(0,1),(0,-1)])\n        board[r][c]=tmp\n        return found\n    return any(dfs(r,c,0) for r in range(rows) for c in range(cols))`,
+   js:`function exist(board, word) {\n  const rows=board.length, cols=board[0].length;\n  function dfs(r,c,i) {\n    if (i===word.length) return true;\n    if (r<0||r>=rows||c<0||c>=cols||board[r][c]!==word[i]) return false;\n    const tmp=board[r][c]; board[r][c]='#';\n    const found=[[1,0],[-1,0],[0,1],[0,-1]].some(([dr,dc])=>dfs(r+dr,c+dc,i+1));\n    board[r][c]=tmp;\n    return found;\n  }\n  for (let r=0;r<rows;r++) for (let c=0;c<cols;c++) if (dfs(r,c,0)) return true;\n  return false;\n}`},
+  {id:105, name:"Palindrome Partitioning", diff:"medium", pattern:"backtracking", prompt:"Partition string so every substring is a palindrome.",
+   insight:"Backtrack + palindrome check.", thinking:"Try every cut, recurse on remainder.",
+   py:`def partition(s):\n    res=[]\n    def isPal(sub): return sub==sub[::-1]\n    def bt(start, path):\n        if start==len(s): res.append(path[:]); return\n        for end in range(start+1, len(s)+1):\n            if isPal(s[start:end]):\n                path.append(s[start:end]); bt(end, path); path.pop()\n    bt(0, [])\n    return res`,
+   js:`function partition(s) {\n  const res=[];\n  function isPal(sub) { return sub===sub.split('').reverse().join(''); }\n  function bt(start, path) {\n    if (start===s.length) { res.push([...path]); return; }\n    for (let end=start+1;end<=s.length;end++) {\n      const sub=s.slice(start,end);\n      if (isPal(sub)) { path.push(sub); bt(end, path); path.pop(); }\n    }\n  }\n  bt(0, []);\n  return res;\n}`},
+  {id:106, name:"Letter Combinations of a Phone Number", diff:"medium", pattern:"backtracking", prompt:"All letter combinations for a digit string.",
+   insight:"Backtrack over digit-to-letter mapping.", thinking:"Classic combinatorial generation.",
+   py:`def letterCombinations(digits):\n    if not digits: return []\n    mapping={'2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz'}\n    res=[]\n    def bt(i, path):\n        if i==len(digits): res.append(''.join(path)); return\n        for c in mapping[digits[i]]: path.append(c); bt(i+1, path); path.pop()\n    bt(0, [])\n    return res`,
+   js:`function letterCombinations(digits) {\n  if (!digits) return [];\n  const map={'2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz'};\n  const res=[];\n  function bt(i, path) {\n    if (i===digits.length) { res.push(path.join('')); return; }\n    for (const c of map[digits[i]]) { path.push(c); bt(i+1, path); path.pop(); }\n  }\n  bt(0, []);\n  return res;\n}`},
+  {id:107, name:"N-Queens", diff:"hard", pattern:"backtracking", prompt:"Place N queens so none attack each other.",
+   insight:"Backtrack row by row, track columns and diagonals.", thinking:"Prune invalid placements early.",
+   py:`def solveNQueens(n):\n    res=[]; cols=set(); diag=set(); anti=set()\n    board=[['.']*n for _ in range(n)]\n    def bt(r):\n        if r==n: res.append([''.join(row) for row in board]); return\n        for c in range(n):\n            if c in cols or r-c in diag or r+c in anti: continue\n            cols.add(c); diag.add(r-c); anti.add(r+c); board[r][c]='Q'\n            bt(r+1)\n            cols.remove(c); diag.remove(r-c); anti.remove(r+c); board[r][c]='.'\n    bt(0)\n    return res`,
+   js:`function solveNQueens(n) {\n  const res=[], cols=new Set(), diag=new Set(), anti=new Set();\n  const board=Array.from({length:n},()=>Array(n).fill('.'));\n  function bt(r) {\n    if (r===n) { res.push(board.map(row=>row.join(''))); return; }\n    for (let c=0;c<n;c++) {\n      if (cols.has(c)||diag.has(r-c)||anti.has(r+c)) continue;\n      cols.add(c); diag.add(r-c); anti.add(r+c); board[r][c]='Q';\n      bt(r+1);\n      cols.delete(c); diag.delete(r-c); anti.delete(r+c); board[r][c]='.';\n    }\n  }\n  bt(0);\n  return res;\n}`},
+  {id:108, name:"Sudoku Solver", diff:"hard", pattern:"backtracking", prompt:"Solve a Sudoku puzzle.",
+   insight:"Backtrack on empty cells, check row/col/box.", thinking:"Try 1-9, recurse, undo.",
+   py:`def solveSudoku(board):\n    def valid(r,c,ch):\n        for i in range(9):\n            if board[r][i]==ch or board[i][c]==ch or board[3*(r//3)+i//3][3*(c//3)+i%3]==ch: return False\n        return True\n    def bt():\n        for r in range(9):\n            for c in range(9):\n                if board[r][c]=='.':\n                    for ch in '123456789':\n                        if valid(r,c,ch):\n                            board[r][c]=ch\n                            if bt(): return True\n                            board[r][c]='.'\n                    return False\n        return True\n    bt()`,
+   js:`function solveSudoku(board) {\n  function valid(r,c,ch) {\n    for (let i=0;i<9;i++)\n      if (board[r][i]===ch || board[i][c]===ch || board[3*Math.floor(r/3)+Math.floor(i/3)][3*Math.floor(c/3)+i%3]===ch) return false;\n    return true;\n  }\n  function bt() {\n    for (let r=0;r<9;r++) for (let c=0;c<9;c++) if (board[r][c]==='.') {\n      for (let d=1;d<=9;d++) {\n        const ch=''+d;\n        if (valid(r,c,ch)) {\n          board[r][c]=ch;\n          if (bt()) return true;\n          board[r][c]='.';\n        }\n      }\n      return false;\n    }\n    return true;\n  }\n  bt();\n}`},
+  {id:109, name:"Generate Parentheses", diff:"medium", pattern:"backtracking", prompt:"Generate all valid parentheses combinations.",
+   insight:"Add open if remaining, close if more open than close.", thinking:"Backtrack with open/close counts.",
+   py:`def generateParenthesis(n):\n    res=[]\n    def bt(open, close, path):\n        if len(path)==2*n: res.append(''.join(path)); return\n        if open<n: path.append('('); bt(open+1, close, path); path.pop()\n        if close<open: path.append(')'); bt(open, close+1, path); path.pop()\n    bt(0,0,[])\n    return res`,
+   js:`function generateParenthesis(n) {\n  const res=[];\n  function bt(open, close, path) {\n    if (path.length===2*n) { res.push(path.join('')); return; }\n    if (open<n) { path.push('('); bt(open+1, close, path); path.pop(); }\n    if (close<open) { path.push(')'); bt(open, close+1, path); path.pop(); }\n  }\n  bt(0,0,[]);\n  return res;\n}`},
+  {id:110, name:"Combination Sum II", diff:"medium", pattern:"backtracking", prompt:"Combinations that sum to target, no reuse, unique.",
+   insight:"Sort + skip duplicates.", thinking:"Like combination sum but each element once.",
+   py:`def combinationSum2(candidates, target):\n    candidates.sort(); res=[]\n    def bt(start, path, remain):\n        if remain==0: res.append(path[:]); return\n        for i in range(start, len(candidates)):\n            if i>start and candidates[i]==candidates[i-1]: continue\n            if candidates[i]>remain: break\n            path.append(candidates[i])\n            bt(i+1, path, remain-candidates[i])\n            path.pop()\n    bt(0, [], target)\n    return res`,
+   js:`function combinationSum2(candidates, target) {\n  candidates.sort((a,b)=>a-b); const res=[];\n  function bt(start, path, remain) {\n    if (remain===0) { res.push([...path]); return; }\n    for (let i=start;i<candidates.length;i++) {\n      if (i>start && candidates[i]===candidates[i-1]) continue;\n      if (candidates[i]>remain) break;\n      path.push(candidates[i]);\n      bt(i+1, path, remain-candidates[i]);\n      path.pop();\n    }\n  }\n  bt(0, [], target);\n  return res;\n}`},
+
+  // ===== GREEDY =====
+  {id:111, name:"Jump Game", diff:"medium", pattern:"greedy", prompt:"Can you reach the last index?",
+   insight:"Track farthest reachable.", thinking:"Greedy single pass.",
+   py:`def canJump(nums):\n    far=0\n    for i in range(len(nums)):\n        if i>far: return False\n        far=max(far, i+nums[i])\n    return True`,
+   js:`function canJump(nums) {\n  let far=0;\n  for (let i=0;i<nums.length;i++) {\n    if (i>far) return false;\n    far=Math.max(far, i+nums[i]);\n  }\n  return true;\n}`},
+  {id:112, name:"Jump Game II", diff:"medium", pattern:"greedy", prompt:"Minimum jumps to reach the end.",
+   insight:"BFS-like greedy: track current end and farthest.", thinking:"Increment jumps when reaching current end.",
+   py:`def jump(nums):\n    jumps=cur_end=far=0\n    for i in range(len(nums)-1):\n        far=max(far, i+nums[i])\n        if i==cur_end:\n            jumps+=1; cur_end=far\n    return jumps`,
+   js:`function jump(nums) {\n  let jumps=0, curEnd=0, far=0;\n  for (let i=0;i<nums.length-1;i++) {\n    far=Math.max(far, i+nums[i]);\n    if (i===curEnd) { jumps++; curEnd=far; }\n  }\n  return jumps;\n}`},
+  {id:113, name:"Gas Station", diff:"medium", pattern:"greedy", prompt:"Starting gas station index to complete the circuit.",
+   insight:"If total gas ≥ cost, a solution exists. Track running tank.", thinking:"Reset start when tank goes negative.",
+   py:`def canCompleteCircuit(gas, cost):\n    if sum(gas)<sum(cost): return -1\n    tank=start=0\n    for i in range(len(gas)):\n        tank+=gas[i]-cost[i]\n        if tank<0: start=i+1; tank=0\n    return start`,
+   js:`function canCompleteCircuit(gas, cost) {\n  if (gas.reduce((a,b)=>a+b)<cost.reduce((a,b)=>a+b)) return -1;\n  let tank=0, start=0;\n  for (let i=0;i<gas.length;i++) {\n    tank+=gas[i]-cost[i];\n    if (tank<0) { start=i+1; tank=0; }\n  }\n  return start;\n}`},
+  {id:114, name:"Hand of Straights", diff:"medium", pattern:"greedy", prompt:"Can rearrange into groups of W consecutive cards?",
+   insight:"Sort + greedy take consecutive groups.", thinking:"Always start a group with the smallest remaining.",
+   py:`from collections import Counter\ndef isNStraightHand(hand, groupSize):\n    if len(hand)%groupSize: return False\n    count=Counter(hand)\n    for start in sorted(count):\n        while count[start]:\n            for i in range(groupSize):\n                if count[start+i]==0: return False\n                count[start+i]-=1\n    return True`,
+   js:`function isNStraightHand(hand, groupSize) {\n  if (hand.length%groupSize) return false;\n  const count={}; hand.forEach(h=>count[h]=(count[h]||0)+1);\n  const keys=Object.keys(count).map(Number).sort((a,b)=>a-b);\n  for (const start of keys) {\n    while (count[start]) {\n      for (let i=0;i<groupSize;i++) {\n        if (!count[start+i]) return false;\n        count[start+i]--;\n      }\n    }\n  }\n  return true;\n}`},
+  {id:115, name:"Merge Triplets to Form Target", diff:"medium", pattern:"greedy", prompt:"Can you merge triplets to form target?",
+   insight:"Only keep triplets that don’t exceed target in any position.", thinking:"Greedy selection of valid triplets.",
+   py:`def mergeTriplets(triplets, target):\n    good=set()\n    for t in triplets:\n        if all(t[i]<=target[i] for i in range(3)):\n            for i in range(3):\n                if t[i]==target[i]: good.add(i)\n    return len(good)==3`,
+   js:`function mergeTriplets(triplets, target) {\n  const good=new Set();\n  for (const t of triplets) {\n    if (t.every((v,i)=>v<=target[i])) {\n      for (let i=0;i<3;i++) if (t[i]===target[i]) good.add(i);\n    }\n  }\n  return good.size===3;\n}`},
+  {id:116, name:"Partition Labels", diff:"medium", pattern:"greedy", prompt:"Partition string into as many parts as possible so each letter appears in at most one part.",
+   insight:"Track last occurrence of each char.", thinking:"Expand partition to the farthest last index.",
+   py:`def partitionLabels(s):\n    last={c:i for i,c in enumerate(s)}\n    res=[]; start=end=0\n    for i,c in enumerate(s):\n        end=max(end, last[c])\n        if i==end:\n            res.append(end-start+1); start=i+1\n    return res`,
+   js:`function partitionLabels(s) {\n  const last={}; for (let i=0;i<s.length;i++) last[s[i]]=i;\n  const res=[]; let start=0, end=0;\n  for (let i=0;i<s.length;i++) {\n    end=Math.max(end, last[s[i]]);\n    if (i===end) { res.push(end-start+1); start=i+1; }\n  }\n  return res;\n}`},
+  {id:117, name:"Valid Parenthesis String", diff:"medium", pattern:"greedy", prompt:"Check if string with * can be valid parentheses.",
+   insight:"Track range of possible open counts.", thinking:"Low/high balance.",
+   py:`def checkValidString(s):\n    lo=hi=0\n    for c in s:\n        lo += 1 if c=='(' else -1\n        hi += 1 if c!=')' else -1\n        if hi<0: return False\n        lo=max(lo,0)\n    return lo==0`,
+   js:`function checkValidString(s) {\n  let lo=0, hi=0;\n  for (const c of s) {\n    lo += c==='(' ? 1 : -1;\n    hi += c!==')' ? 1 : -1;\n    if (hi<0) return false;\n    lo=Math.max(lo,0);\n  }\n  return lo===0;\n}`},
+  {id:118, name:"Candy", diff:"hard", pattern:"greedy", prompt:"Minimum candies so higher rating gets more than neighbors.",
+   insight:"Two passes: left-to-right and right-to-left.", thinking:"Ensure both neighbor constraints.",
+   py:`def candy(ratings):\n    n=len(ratings); candies=[1]*n\n    for i in range(1,n):\n        if ratings[i]>ratings[i-1]: candies[i]=candies[i-1]+1\n    for i in range(n-2,-1,-1):\n        if ratings[i]>ratings[i+1]: candies[i]=max(candies[i], candies[i+1]+1)\n    return sum(candies)`,
+   js:`function candy(ratings) {\n  const n=ratings.length, candies=Array(n).fill(1);\n  for (let i=1;i<n;i++) if (ratings[i]>ratings[i-1]) candies[i]=candies[i-1]+1;\n  for (let i=n-2;i>=0;i--) if (ratings[i]>ratings[i+1]) candies[i]=Math.max(candies[i], candies[i+1]+1);\n  return candies.reduce((a,b)=>a+b,0);\n}`},
+  {id:119, name:"Queue Reconstruction by Height", diff:"medium", pattern:"greedy", prompt:"Reconstruct queue from people descriptions.",
+   insight:"Sort by height desc, then insert by k.", thinking:"Taller people are placed first; shorter don’t affect their k.",
+   py:`def reconstructQueue(people):\n    people.sort(key=lambda x: (-x[0], x[1]))\n    res=[]\n    for h,k in people: res.insert(k, [h,k])\n    return res`,
+   js:`function reconstructQueue(people) {\n  people.sort((a,b)=>b[0]-a[0] || a[1]-b[1]);\n  const res=[];\n  for (const p of people) res.splice(p[1], 0, p);\n  return res;\n}`},
+  {id:120, name:"Non-overlapping Intervals", diff:"medium", pattern:"greedy", prompt:"Minimum intervals to remove so none overlap.",
+   insight:"Sort by end, greedily keep non-overlapping.", thinking:"Always keep the one that ends earliest.",
+   py:`def eraseOverlapIntervals(intervals):\n    intervals.sort(key=lambda x: x[1])\n    end=float('-inf'); remove=0\n    for s,e in intervals:\n        if s>=end: end=e\n        else: remove+=1\n    return remove`,
+   js:`function eraseOverlapIntervals(intervals) {\n  intervals.sort((a,b)=>a[1]-b[1]);\n  let end=-Infinity, remove=0;\n  for (const [s,e] of intervals) {\n    if (s>=end) end=e;\n    else remove++;\n  }\n  return remove;\n}`},
+
+  {id:1, name:"Contains Duplicate", diff:"easy", pattern:"arrays", prompt:"Given an integer array, return true if any value appears at least twice.",
+   insight:"Use a set. If we see a number already in the set, return true.",
+   thinking:"Brute force is O(n²) nested checks. Bottleneck is re-checking. Hash set gives O(1) lookups.",
+   py:`def containsDuplicate(nums):\n    seen = set()\n    for n in nums:\n        if n in seen: return True\n        seen.add(n)\n    return False`,
+   js:`function containsDuplicate(nums) {\n  const seen = new Set();\n  for (const n of nums) {\n    if (seen.has(n)) return true;\n    seen.add(n);\n  }\n  return false;\n}`},
+  {id:2, name:"Valid Anagram", diff:"easy", pattern:"arrays", prompt:"Given two strings s and t, return true if t is an anagram of s.",
+   insight:"Count frequencies of both and compare, or sort both.",
+   thinking:"Sorting is O(n log n). Frequency count is O(n) and clearer.",
+   py:`from collections import Counter\ndef isAnagram(s, t):\n    return Counter(s) == Counter(t)`,
+   js:`function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const count = {};\n  for (const c of s) count[c] = (count[c] || 0) + 1;\n  for (const c of t) {\n    if (!count[c]) return false;\n    count[c]--;\n  }\n  return true;\n}`},
+  {id:3, name:"Two Sum", diff:"easy", pattern:"arrays", prompt:"Return indices of two numbers that add up to target.",
+   insight:"Hash map stores value → index. Check complement as we go.",
+   thinking:"Nested loops are O(n²). We need O(1) complement lookup.",
+   py:`def twoSum(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen:\n            return [seen[target - n], i]\n        seen[n] = i`,
+   js:`function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    if (seen.has(target - nums[i])) return [seen.get(target - nums[i]), i];\n    seen.set(nums[i], i);\n  }\n}`},
+  {id:4, name:"Group Anagrams", diff:"medium", pattern:"arrays", prompt:"Group strings that are anagrams of each other.",
+   insight:"Use sorted string (or char count tuple) as key in a map of lists.",
+   thinking:"Brute force compare every pair is slow. Canonical form as key groups them in one pass.",
+   py:`from collections import defaultdict\ndef groupAnagrams(strs):\n    groups = defaultdict(list)\n    for s in strs:\n        key = ''.join(sorted(s))\n        groups[key].append(s)\n    return list(groups.values())`,
+   js:`function groupAnagrams(strs) {\n  const groups = new Map();\n  for (const s of strs) {\n    const key = s.split('').sort().join('');\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(s);\n  }\n  return [...groups.values()];\n}`},
+  {id:5, name:"Top K Frequent Elements", diff:"medium", pattern:"arrays", prompt:"Return the k most frequent elements.",
+   insight:"Count with Counter, then use heap or bucket sort.",
+   thinking:"Sorting is O(n log n). Heap of size k is better; bucket is O(n).",
+   py:`from collections import Counter\nimport heapq\ndef topKFrequent(nums, k):\n    count = Counter(nums)\n    return heapq.nlargest(k, count.keys(), key=count.get)`,
+   js:`function topKFrequent(nums, k) {\n  const count = {};\n  nums.forEach(n => count[n] = (count[n] || 0) + 1);\n  return Object.entries(count)\n    .sort((a,b) => b[1] - a[1])\n    .slice(0, k)\n    .map(([n]) => +n);\n}`},
+  // Additional Pareto + Hard cards abbreviated for length; expand in full version
+  {id:50, name:"Trapping Rain Water", diff:"hard", pattern:"two-pointers", prompt:"Given elevation map, compute how much water it can trap.",
+   insight:"Two pointers from ends. Track max left/right. Water at position is min(leftMax, rightMax) - height.",
+   thinking:"Brute force for each position is O(n²). Two pointers reduce to O(n) by moving the smaller max side.",
+   py:`def trap(height):\n    left, right = 0, len(height)-1\n    left_max = right_max = 0\n    water = 0\n    while left < right:\n        if height[left] < height[right]:\n            left_max = max(left_max, height[left])\n            water += left_max - height[left]\n            left += 1\n        else:\n            right_max = max(right_max, height[right])\n            water += right_max - height[right]\n            right -= 1\n    return water`,
+   js:`function trap(height) {\n  let left = 0, right = height.length - 1;\n  let leftMax = 0, rightMax = 0, water = 0;\n  while (left < right) {\n    if (height[left] < height[right]) {\n      leftMax = Math.max(leftMax, height[left]);\n      water += leftMax - height[left];\n      left++;\n    } else {\n      rightMax = Math.max(rightMax, height[right]);\n      water += rightMax - height[right];\n      right--;\n    }\n  }\n  return water;\n}`},
+  {id:6, name:"Reverse Linked List", diff:"easy", pattern:"linked", prompt:"Reverse a singly linked list.",
+   insight:"Iteratively reverse pointers. Keep a previous pointer and carefully update next.",
+   thinking:"Recursive works but uses O(n) stack. Iterative is O(1) space and clearer for interviews.",
+   py:`def reverseList(head):\n    prev = None\n    curr = head\n    while curr:\n        nxt = curr.next\n        curr.next = prev\n        prev = curr\n        curr = nxt\n    return prev`,
+   js:`function reverseList(head) {\n  let prev = null, curr = head;\n  while (curr) {\n    const nxt = curr.next;\n    curr.next = prev;\n    prev = curr;\n    curr = nxt;\n  }\n  return prev;\n}`},
+  {id:7, name:"Valid Parentheses", diff:"easy", pattern:"stack", prompt:"Given a string containing just the characters '(', ')', '{', '}', '[' and ']', determine if the input string is valid.",
+   insight:"Use a stack. Push opening brackets; pop and match on closing.",
+   thinking:"Brute force counting fails with mixed brackets. Stack naturally handles nesting and order.",
+   py:`def isValid(s):\n    stack = []\n    pairs = {')':'(', '}':'{', ']':'['}\n    for c in s:\n        if c in '({[':\n            stack.append(c)\n        else:\n            if not stack or stack.pop() != pairs[c]:\n                return False\n    return not stack`,
+   js:`function isValid(s) {\n  const stack = [];\n  const pairs = {')':'(', '}':'{', ']':'['};\n  for (const c of s) {\n    if ('({['.includes(c)) stack.push(c);\n    else if (!stack.length || stack.pop() !== pairs[c]) return false;\n  }\n  return stack.length === 0;\n}`},
+  {id:8, name:"Number of Islands", diff:"medium", pattern:"graphs", prompt:"Given a 2D grid of '1's (land) and '0's (water), return the number of islands.",
+   insight:"DFS or BFS to flood-fill each island and mark visited. Count how many times we start a new fill.",
+   thinking:"Nested loops alone miss connectivity. Treating the grid as a graph lets us explore connected land.",
+   py:`def numIslands(grid):\n    if not grid: return 0\n    rows, cols = len(grid), len(grid[0])\n    def dfs(r, c):\n        if not (0<=r<rows and 0<=c<cols) or grid[r][c] != '1': return\n        grid[r][c] = '0'\n        for dr, dc in [(1,0),(-1,0),(0,1),(0,-1)]:\n            dfs(r+dr, c+dc)\n    count = 0\n    for r in range(rows):\n        for c in range(cols):\n            if grid[r][c] == '1':\n                dfs(r, c)\n                count += 1\n    return count`,
+   js:`function numIslands(grid) {\n  if (!grid.length) return 0;\n  const rows = grid.length, cols = grid[0].length;\n  function dfs(r, c) {\n    if (r<0||r>=rows||c<0||c>=cols||grid[r][c]!=='1') return;\n    grid[r][c]='0';\n    [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dr,dc])=>dfs(r+dr,c+dc));\n  }\n  let count = 0;\n  for (let r=0; r<rows; r++)\n    for (let c=0; c<cols; c++)\n      if (grid[r][c]==='1') { dfs(r,c); count++; }\n  return count;\n}`},
+  {id:9, name:"Kth Largest Element in an Array", diff:"medium", pattern:"heap", prompt:"Find the kth largest element in an unsorted array.",
+   insight:"Min-heap of size k. Keep only the k largest seen so far.",
+   thinking:"Sorting is O(n log n). Heap of size k is O(n log k), which is better when k is small.",
+   py:`import heapq\ndef findKthLargest(nums, k):\n    heap = []\n    for n in nums:\n        heapq.heappush(heap, n)\n        if len(heap) > k:\n            heapq.heappop(heap)\n    return heap[0]`,
+   js:`function findKthLargest(nums, k) {\n  // Sort descending for simplicity in interviews\n  return nums.sort((a,b)=>b-a)[k-1];\n  // Or implement a min-heap of size k for better complexity\n}`}
+];
+
+// Safe storage that falls back to memory if localStorage is blocked (e.g. sandbox)
+const memoryStore = {};
+let storageAvailable = false;
+try {
+  // Even reading the property can throw SecurityError in sandboxed contexts
+  storageAvailable = typeof window !== 'undefined' && window.localStorage != null;
+  if (storageAvailable) {
+    const test = '__ls_test__';
+    window.localStorage.setItem(test, '1');
+    window.localStorage.removeItem(test);
+  }
+} catch (e) {
+  storageAvailable = false;
+}
+
+function safeGet(key, fallback = null) {
+  if (!storageAvailable) return memoryStore[key] ?? fallback;
+  try {
+    return window.localStorage.getItem(key) ?? fallback;
+  } catch (e) {
+    return memoryStore[key] ?? fallback;
+  }
+}
+function safeSet(key, value) {
+  if (!storageAvailable) {
+    memoryStore[key] = value;
+    return;
+  }
+  try {
+    window.localStorage.setItem(key, value);
+  } catch (e) {
+    memoryStore[key] = value;
+  }
+}
+
+let currentLang = safeGet('lang', 'py');
+let progress = JSON.parse(safeGet('progress', '{}') || '{}');
+let reviewOnly = false;
+
+function updateLangButtons() {
+  document.getElementById('lang-py').classList.toggle('active', currentLang === 'py');
+  document.getElementById('lang-js').classList.toggle('active', currentLang === 'js');
+  document.querySelectorAll('.code-py').forEach(el => el.style.display = currentLang === 'py' ? 'block' : 'none');
+  document.querySelectorAll('.code-js').forEach(el => el.style.display = currentLang === 'js' ? 'block' : 'none');
+}
+
+function renderCards() {
+  const container = document.getElementById('card-container');
+  container.innerHTML = '';
+  const pattern = document.getElementById('filter-pattern').value;
+  const diff = document.getElementById('filter-diff').value;
+  let filtered = cards.filter(c => 
+    (pattern === 'all' || c.pattern === pattern) &&
+    (diff === 'all' || c.diff === diff) &&
+    (!reviewOnly || progress[c.id] === 'review')
+  );
+  filtered.forEach(card => {
+    const div = document.createElement('div');
+    div.className = 'flashcard';
+    div.innerHTML = `
+      <div class="flashcard-inner">
+        <div class="flashcard-front">
+          <h3>${card.name} <span class="diff ${card.diff}">${card.diff}</span></h3>
+          <p>${card.prompt}</p>
+          <p style="color:var(--muted); margin-top:0.5rem;">Tap to reveal thinking + code</p>
+        </div>
+        <div class="flashcard-back">
+          <div class="insight"><strong>Key insight:</strong> ${card.insight}</div>
+          <p style="font-size:0.9rem; margin:0.4rem 0;"><em>${card.thinking}</em></p>
+          <pre>${currentLang === 'py' ? card.py : card.js}</pre>
+          <div class="card-actions">
+            <button onclick="mark(${card.id}, 'known')">Knew it</button>
+            <button onclick="mark(${card.id}, 'review')">Review again</button>
+          </div>
+        </div>
+      </div>
+    `;
+    div.onclick = (e) => {
+      if (e.target.tagName !== 'BUTTON') div.classList.toggle('flipped');
+    };
+    container.appendChild(div);
+  });
+  updateProgress();
+}
+
+function mark(id, status) {
+  progress[id] = status;
+  safeSet('progress', JSON.stringify(progress));
+  updateProgress();
+  if (reviewOnly) renderCards();
+}
+
+function updateProgress() {
+  const known = Object.values(progress).filter(v => v === 'known').length;
+  document.getElementById('progress').textContent = `${known} / ${cards.length} known`;
+}
+
+function init() {
+  updateLangButtons();
+  renderCards();
+  document.querySelectorAll('nav.tabs button').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    };
+  });
+  document.getElementById('lang-py').onclick = () => { currentLang = 'py'; safeSet('lang', 'py'); updateLangButtons(); renderCards(); };
+  document.getElementById('lang-js').onclick = () => { currentLang = 'js'; safeSet('lang', 'js'); updateLangButtons(); renderCards(); };
+  document.getElementById('filter-pattern').onchange = renderCards;
+  document.getElementById('filter-diff').onchange = renderCards;
+  document.getElementById('random-btn').onclick = () => {
+    const cardsEl = document.querySelectorAll('.flashcard');
+    if (cardsEl.length) cardsEl[Math.floor(Math.random()*cardsEl.length)].scrollIntoView({behavior:'smooth'});
+  };
+  document.getElementById('review-only').onclick = (e) => {
+    reviewOnly = !reviewOnly;
+    e.target.classList.toggle('active', reviewOnly);
+    renderCards();
+  };
+}
+init();
+</script>
+</body>
+</html>
